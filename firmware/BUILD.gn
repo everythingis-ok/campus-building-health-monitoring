@@ -1,0 +1,12 @@
+static_library("building_monitor") {
+    sources = [ "hi3861_main.c", "monitor_core.c" ]
+    include_dirs = [
+        "//utils/native/lite/include",
+        "//base/iot_hardware/peripheral/interfaces/kits",
+        "//foundation/communication/wifi_lite/interfaces/wifiservice",
+        "//device/hisilicon/hispark_pegasus/hi3861_adapter/kal/cmsis",
+        "//device/hisilicon/hispark_pegasus/sdk_liteos/include",
+        "//device/hisilicon/hispark_pegasus/sdk_liteos/third_party/lwip_sack/include",
+        "."
+    ]
+}

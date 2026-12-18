@@ -1,0 +1,10 @@
+{
+  "src": [
+    "pages/Cloud",
+    "pages/Index",
+    "pages/History",
+    "pages/Device",
+    "pages/AlertDetail",
+    "pages/Statistics"
+  ]
+}

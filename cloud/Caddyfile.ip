@@ -1,0 +1,19 @@
+# Public IPv4 HTTPS with a publicly trusted, automatically renewed IP certificate.
+# Requires Caddy 2.11+ and TCP 80/443 reachable from the Internet.
+{
+    # Clients connecting to an IP may omit TLS SNI.
+    default_sni {$BM_PUBLIC_IP}
+}
+
+https://{$BM_PUBLIC_IP} {
+    tls {
+        issuer acme {
+            dir https://acme-v02.api.letsencrypt.org/directory
+            profile shortlived
+        }
+    }
+    encode gzip
+    reverse_proxy 127.0.0.1:8787 {
+        flush_interval -1
+    }
+}

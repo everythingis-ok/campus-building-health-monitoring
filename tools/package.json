@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Host verification only; not shipped in the HAP",
+  "scripts": { "test": "node verify.cjs" },
+  "devDependencies": { "typescript": "5.6.3" }
+}

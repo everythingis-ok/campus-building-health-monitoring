@@ -1,0 +1,17 @@
+{
+  "app": {
+    "signingConfigs": [],
+    "products": [{
+      "name": "default",
+      "compileSdkVersion": 22,
+      "compatibleSdkVersion": 12,
+      "targetSdkVersion": 22,
+      "runtimeOS": "OpenHarmony"
+    }],
+    "buildModeSet": [{ "name": "debug" }, { "name": "release" }]
+  },
+  "modules": [{
+    "name": "entry", "srcPath": "./entry",
+    "targets": [{ "name": "default", "applyToProducts": ["default"] }]
+  }]
+}

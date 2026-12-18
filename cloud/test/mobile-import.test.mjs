@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { Store } from '../store.mjs';
+import { importMobile, planMobileImport } from '../import-mobile.mjs';
+
+test('mobile history import preserves records, existing accounts and permissions, stays silent and deduplicates retries', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bm-mobile-import-'));
+  const source = join(dir, 'mobile.db'), target = join(dir, 'cloud.db');
+  try {
+    const s = new DatabaseSync(source);
+    s.exec(`CREATE TABLE devices(id TEXT PRIMARY KEY,json TEXT);
+      CREATE TABLE samples(id TEXT,device TEXT,boot TEXT,seq INTEGER,time INTEGER,snapshot TEXT);
+      CREATE TABLE alerts(id TEXT,device TEXT,boot TEXT,building TEXT,floor TEXT,metric INTEGER,level INTEGER,time INTEGER,status INTEGER,recovered INTEGER,snapshot TEXT);
+      CREATE TABLE actions(id INTEGER,eventId TEXT,time INTEGER,status INTEGER,actor TEXT,inspection TEXT,measures TEXT);
+      CREATE TABLE operations(id INTEGER,time INTEGER,device TEXT,message TEXT);`);
+    const now = Date.now() - 86400000, boot = '0123456789abcdef';
+    const frame = JSON.stringify({ seq: 100, calibrationId: 10, eventSeq: [99, 0, 0, 0, 0, 0, 0] });
+    const localId = `BM-001|${boot}|10|0|99`, cloudId = localId.replaceAll('|', ':');
+    s.prepare('INSERT INTO devices VALUES(?,?)').run('BM-001', JSON.stringify({ id: 'BM-001', building: '3号教学楼', floor: '2层', token: 'board-key-not-a-cloud-key' }));
+    s.prepare('INSERT INTO samples VALUES(?,?,?,?,?,?)').run('sample-100', 'BM-001', boot, 100, now, frame);
+    s.prepare('INSERT INTO alerts VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(localId, 'BM-001', boot, '3号教学楼', '2层', 0, 3, now, 1, 1, frame);
+    s.prepare('INSERT INTO actions VALUES(?,?,?,?,?,?,?)').run(1, localId, now + 1000, 1, '原值班员', '保留排查内容', '保留处置措施');
+    // A stale unrecovered alarm must not enqueue an overdue message after import.
+    const staleId = `BM-001|${boot}|10|1|98`;
+    s.prepare('INSERT INTO alerts VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(staleId, 'BM-001', boot, '3号教学楼', '2层', 1, 3, now, 0, 0, JSON.stringify({ calibrationId: 10, eventSeq: [0, 98, 0, 0, 0, 0, 0] }));
+    s.prepare('INSERT INTO operations VALUES(?,?,?,?)').run(1, now, 'BM-001', '原始操作');
+    s.close();
+    let store = new Store(target, 'Testing-password-2026');
+    const operator = store.createUser({ username: 'property', password: 'Testing-password-2026', name: '物业', role: 'property', buildings: ['三号教学楼'] });
+    const usersBefore = store.all('SELECT * FROM users');
+    store.run('INSERT INTO buildings VALUES(?,?)', '三号教学楼', '已有校区');
+    store.close();
+    const options = { buildingMap: { '3号教学楼': '三号教学楼' }, backupPath: join(dir, 'before.db'), credentialsPath: join(dir, 'gateway.json') };
+    const plan = planMobileImport(source, target, options.buildingMap);
+    assert.equal(plan.targetCounts.devices, 0);
+    const result = await importMobile(source, target, options);
+    assert.equal(result.targetAfter.devices, 1);
+    assert.equal(result.targetAfter.alerts, 2);
+    store = new Store(target);
+    assert.deepEqual(store.all('SELECT * FROM users'), usersBefore);
+    assert.equal(store.devices(operator)[0].online, false);
+    assert.equal(store.devices(operator)[0].building, '三号教学楼');
+    assert.equal(store.get('SELECT campus FROM buildings WHERE name=?', '三号教学楼').campus, '已有校区');
+    const alert = store.alert(operator, cloudId);
+    assert.equal(alert.status, 1); assert.equal(alert.recovered, 1);
+    assert.equal(alert.assignee, '原值班员'); assert.equal(alert.claimedAt, now + 1000);
+    assert.equal(store.get('SELECT frame FROM samples').frame, frame);
+    assert.match(store.get('SELECT note FROM actions').note, /保留排查内容\n处理措施：保留处置措施/);
+    assert.ok(store.gateway('BM-001', JSON.parse(readFileSync(options.credentialsPath))[0].gatewayToken));
+    store.tick();
+    assert.equal(store.get('SELECT count(*) n FROM notifications').n, 0);
+    assert.equal(store.get('SELECT count(*) n FROM deliveries').n, 0);
+    assert.equal(store.get('SELECT count(*) n FROM audit').n, 1);
+    store.close();
+    const retried = await importMobile(source, target, { ...options, backupPath: join(dir, 'retry-before.db'), credentialsPath: join(dir, 'retry-gateway.json') });
+    assert.deepEqual(retried.targetAfter, result.targetAfter);
+    assert.equal(retried.newGatewayCredentials, 0);
+    // A conflicting identity aborts atomically rather than overwriting the server.
+    const changed = new DatabaseSync(source);
+    changed.prepare('UPDATE samples SET time=time+1').run(); changed.close();
+    await assert.rejects(importMobile(source, target, { ...options, backupPath: join(dir, 'conflict-before.db'), credentialsPath: join(dir, 'conflict-gateway.json') }), /Changed source record/);
+    const verify = new DatabaseSync(target);
+    assert.equal(verify.prepare('SELECT time FROM samples').get().time, now);
+    assert.equal(verify.prepare('PRAGMA integrity_check').get().integrity_check, 'ok'); verify.close();
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

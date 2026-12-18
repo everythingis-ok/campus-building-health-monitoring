@@ -1,0 +1,8 @@
+{
+  "cloudUrl": "https://monitor.example.com",
+  "deviceId": "BM-001",
+  "gatewayToken": "从Web后台登记设备时获取",
+  "boardUrl": "http://10.156.171.200:8080",
+  "boardToken": "CHANGE_ME_BOARD_CONTROL_TOKEN",
+  "intervalMs": 2000
+}

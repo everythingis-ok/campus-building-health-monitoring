@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园建筑健康状态监测与预警系统 · 项目深度技术解析</title>
+<style>
+:root{
+  --bg:#f6f7f3; --paper:#ffffff; --ink:#22303c; --muted:#65757f; --line:#e3e8e1;
+  --green:#1f5d4f; --green-soft:#e8f1ec; --blue:#2b4c78; --blue-soft:#eaf0f8;
+  --orange:#b7582b; --orange-soft:#fbf0e8; --red:#b42c37; --red-soft:#fbecee;
+  --code-bg:#f2f5f0; --shadow:0 2px 14px rgba(30,50,45,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.85}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px 100px}
+header.cover{background:linear-gradient(135deg,#1f5d4f 0%,#2b4c78 100%);color:#fff;padding:64px 0 56px;margin-bottom:34px}
+header.cover .wrap{padding-bottom:0}
+.kicker{font-size:12px;letter-spacing:.28em;text-transform:uppercase;opacity:.75;margin:0 0 18px}
+h1{font-size:34px;line-height:1.35;margin:0 0 14px;font-weight:700;letter-spacing:.01em}
+.sub{font-size:16px;opacity:.9;margin:0 0 30px;max-width:760px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.meta span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:5px 14px;font-size:12.5px}
+nav.toc{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px 28px;box-shadow:var(--shadow);margin-bottom:38px}
+nav.toc h2{font-size:15px;margin:0 0 14px;color:var(--green);letter-spacing:.08em}
+nav.toc ol{columns:2;column-gap:40px;margin:0;padding-left:22px;font-size:13.5px}
+nav.toc li{margin:4px 0;break-inside:avoid}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted #cbd4cc}
+nav.toc a:hover{color:var(--green);border-color:var(--green)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:30px 34px;margin:0 0 22px;box-shadow:var(--shadow)}
+h2.sec{font-size:22px;margin:0 0 6px;color:var(--green);font-weight:700;display:flex;align-items:baseline;gap:12px}
+h2.sec .num{font-size:13px;color:#9aab9f;letter-spacing:.1em;font-weight:600}
+.lead{color:var(--muted);margin:0 0 22px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:16px}
+h3{font-size:16.5px;margin:28px 0 10px;color:var(--blue);font-weight:700}
+h4{font-size:14.5px;margin:20px 0 8px;color:var(--ink);font-weight:700}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:5px 0}
+strong{font-weight:700}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:12.5px;background:var(--code-bg);padding:1px 5px;border-radius:4px;color:#2c5347}
+pre{background:var(--code-bg);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:12.5px;line-height:1.7;margin:12px 0 18px}
+pre code{background:none;padding:0;color:#2b3b33}
+table{width:100%;border-collapse:collapse;font-size:13.3px;margin:12px 0 20px}
+th{background:var(--green-soft);color:#1d4b40;text-align:left;font-weight:700;padding:9px 11px;border:1px solid var(--line)}
+td{padding:8px 11px;border:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:#fafbf8}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700;letter-spacing:.02em}
+.t-green{background:var(--green-soft);color:var(--green)}
+.t-blue{background:var(--blue-soft);color:var(--blue)}
+.t-orange{background:var(--orange-soft);color:var(--orange)}
+.t-red{background:var(--red-soft);color:var(--red)}
+.box{border-radius:8px;padding:14px 18px;margin:16px 0;font-size:13.6px;border-left:4px solid}
+.box p:last-child{margin-bottom:0}
+.b-key{background:var(--green-soft);border-color:var(--green)}
+.b-warn{background:var(--orange-soft);border-color:var(--orange)}
+.b-danger{background:var(--red-soft);border-color:var(--red)}
+.b-info{background:var(--blue-soft);border-color:var(--blue)}
+.box .bt{font-weight:700;display:block;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#fcfdfa}
+.card h4{margin:0 0 6px;color:var(--green);font-size:14px}
+.card p{font-size:13.2px;margin:0;color:#44535c}
+.figure{border:1px solid var(--line);border-radius:8px;background:#fbfcf9;padding:16px;margin:18px 0;text-align:center}
+.figure svg{max-width:100%;height:auto}
+.figcap{font-size:12px;color:var(--muted);margin-top:8px}
+.ref{font-size:12px;color:var(--muted);font-family:"SFMono-Regular",Consolas,monospace}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:13.5px;margin:10px 0 18px}
+.kv dt{font-weight:700;color:var(--blue)}
+.kv dd{margin:0}
+.small{font-size:12.5px;color:var(--muted)}
+hr.soft{border:0;border-top:1px dashed var(--line);margin:26px 0}
+.timeline{border-left:2px solid var(--green-soft);padding-left:20px;margin:14px 0}
+.timeline .step{position:relative;margin:0 0 14px}
+.timeline .step::before{content:"";position:absolute;left:-26px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid #fff;box-shadow:0 0 0 2px var(--green-soft)}
+.timeline .step b{color:var(--green)}
+footer.end{text-align:center;color:var(--muted);font-size:12.5px;padding:30px 0 0}
+@media(max-width:760px){nav.toc ol{columns:1}.grid2{grid-template-columns:1fr}.wrap{padding:0 14px 60px}section{padding:22px 18px}h1{font-size:26px}}
+@media print{body{background:#fff}section,nav.toc{box-shadow:none;break-inside:avoid}header.cover{background:#1f5d4f!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{max-width:none}}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap">
+    <p class="kicker">Technical Deep Dive / BuildingMonitor 1.2.1</p>
+    <h1>校园建筑健康状态监测与预警系统<br>项目深度技术解析</h1>
+    <p class="sub">从一根拉杆电位计的电压，到企业微信群里的一条催办消息：逐层拆开感知、判定、传输、云端、协同与部署，说明每一处设计为什么这么做、代码落在哪里、边界在哪里。</p>
+    <div class="meta">
+      <span>源码版本 1.2.1（2026-11-05）</span>
+      <span>Hi3861 / LiteOS-M / C</span>
+      <span>OpenHarmony ArkTS / API 22</span>
+      <span>Node.js 24 + SQLite</span>
+      <span>公网 https://154.8.173.152</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#s0">怎么读这份解析 / 证据边界</a></li>
+    <li><a href="#s1">项目定位与需求映射</a></li>
+    <li><a href="#s2">总体架构：三层计算、三条链路</a></li>
+    <li><a href="#s3">感知层：器件、总线与换算</a></li>
+    <li><a href="#s4">固件运行时：三任务与 100Hz 相位调度</a></li>
+    <li><a href="#s5">判定内核：基线、阈值、3/5 窗迟滞</a></li>
+    <li><a href="#s6">板端协议：遥测包、增量取数与时间语义</a></li>
+    <li><a href="#s7">现场转发层 bridge：缓存、重放、命令闭环</a></li>
+    <li><a href="#s8">云端服务：数据模型与幂等入库</a></li>
+    <li><a href="#s9">协同业务：状态机、分级推送、超时催办</a></li>
+    <li><a href="#s10">APP 与 Web：两种模式、两套同步</a></li>
+    <li><a href="#s11">一条报警的完整生命周期</a></li>
+    <li><a href="#s12">构建、部署与真实运行证据</a></li>
+    <li><a href="#s13">设计取舍与工程权衡清单</a></li>
+    <li><a href="#s14">验证状态、可信边界与未完成项</a></li>
+    <li><a href="#s15">文件索引与术语表</a></li>
+  </ol>
+</nav>
+
+<section id="s0">
+  <h2 class="sec"><span class="num">00</span> 怎么读这份解析 / 证据边界</h2>
+  <p class="lead">先把"这个系统是什么"和"这份解析依据什么"说清楚，避免把演示数据当成工程结论。</p>
+
+  <p><strong>一句话定义：</strong>在一栋校园建筑上布置低成本、可复制的监测节点，把"人定期去看楼"变成"机器一直盯着楼，异常确认后才把人叫到现场"，并且让报警变成有人负责、有期限、可追溯的工单。</p>
+
+  <p>系统管四组物理量（裂缝相对位移、构件倾角、楼板振动、温湿度），做三件事：<strong>板端独立判定并声光报警</strong>、<strong>数据上云形成统一事件库</strong>、<strong>多终端协同认领处置</strong>。它刻意不追求"高精度结构仪器"，而是追求"低成本 + 不误报 + 断网仍可用 + 闭环有人管"。</p>
+
+  <div class="box b-key"><span class="bt">这份解析的依据</span>
+    <p>逐行读过 <code>firmware/monitor_core.c/.h</code>、<code>board_config.h</code>、<code>hi3861_main.c</code>；云端 <code>protocol.mjs / store.mjs / server.mjs / operations.mjs / bridge.mjs / import-mobile.mjs</code>；APP 的 <code>Models.ets / MonitorStore.ets / MonitorService.ets / MonitorApi.ets / CloudService.ets / CloudApi.ets</code>；Web 的 <code>public/app.js / index.html</code>；以及 README、通信协议、实现与操作指南、部署记录、服务器实际状态、各版本交付与验证记录、答辩 PPT 11 页和设计方案文档。文中所有数字、阈值、接口名、表名都能在上述材料里定位。</p>
+  </div>
+
+  <div class="box b-warn"><span class="bt">三条必须守住的边界</span>
+    <p>① <strong>阈值是模型演示值</strong>，不是建筑规范值，不能宣称符合某个国标；② <strong>真实台架数据只证明系统响应正确</strong>，不证明测量精度或建筑安全等级；③ 文档里大量出现"已完成 / 尚未完成"的区分，<strong>主机测试 ≠ 实机验收</strong>。这三点是这个项目最诚实、也最经得起追问的地方。</p>
+  </div>
+
+  <h3>版本脉络（理解工程为什么长成现在这样）</h3>
+  <table>
+    <thead><tr><th>阶段</th><th>形态</th><th>关键变化</th></tr></thead>
+    <tbody>
+      <tr><td>1.0 / 局域网版</td><td>板端 ⇄ 手机 APP 直连</td><td>100Hz 采集、连续窗口确认、本机 RDB 台账、历史与统计；<strong>无云、无跨端</strong></td></tr>
+      <tr><td>1.1 / 云端协同</td><td>加 Node 后台 + Web + 现场转发</td><td>统一事件 ID、多手机共享处置、分级推送、命令下发、SSH 通道访问</td></tr>
+      <tr><td>1.2.0</td><td>功能完整化</td><td>角色/楼栋权限、转派、疏散标记、统计 Excel、人员台账管理、公众号群消息改自建应用、Wi-Fi RSSI</td></tr>
+      <tr><td>1.2.1（当前）</td><td>公网可用</td><td>企业微信改<strong>群机器人 Webhook</strong>；公网 IP 证书 HTTPS；API 22 APP；真实 BM-001 持续上云；修复 APP 预警详情空白</td></tr>
+    </tbody>
+  </table>
+  <p class="small">注意：README、cloud/README 保留了历史段落，里面"只监听 127.0.0.1、必须 SSH 通道、尚未公网部署"等描述<strong>已被 2026-11-05 的部署记录覆盖</strong>，读源码目录时要按文件顶部的日期标注判断当前状态。</p>
+</section>
+
+<section id="s1">
+  <h2 class="sec"><span class="num">01</span> 项目定位与需求映射</h2>
+  <p class="lead">从赛题要求反推实现，能看出哪些是"必须做"，哪些是"主动加的亮点"。</p>
+
+  <p>现实痛点很朴素：教学楼、宿舍楼的巡检靠人拿裂缝尺、肉眼去看，一个月一次。但结构破坏是<strong>缓慢累积</strong>的——裂缝从 0.4mm 走到 1.2mm 完全可能发生在两次巡检之间，人眼看不出差别。所以系统价值不在"测得比仪器准"，而在<strong>让时间上的空窗消失</strong>：传感器一直在场，异常一旦被连续确认，就有人被叫来。</p>
+
+  <h3>赛题三项主要功能 → 代码落点</h3>
+  <table>
+    <thead><tr><th>赛题功能</th><th>实现要点</th><th>代码 / 文档</th></tr></thead>
+    <tbody>
+      <tr><td><strong>南向数据采集与控制</strong></td><td>两块 MPU6050 分测倾角/振动、ADS1115 读拉杆、SHT20 读温湿度；100Hz 采样、1 秒窗、显式基线、板端阈值分级 + 连续确认；PCF8574 声光控制</td><td class="ref">hi3861_main.c:124-257<br>monitor_core.c:84-115</td></tr>
+      <tr><td><strong>本地声光预警</strong></td><td>分等级节奏（紧急常响 / 预警间歇 / 关注短响）、5 秒自检；采集与报警完全不依赖联网</td><td class="ref">hi3861_main.c:114-123, 185-198</td></tr>
+      <tr><td><strong>北向数据展示</strong></td><td>实时读数、在线/电量有效状态、建筑/楼层/测点类型筛选、告警查询与详情、历史曲线、周/月统计</td><td class="ref">pages/Index.ets、History.ets、Statistics.ets、AlertDetail.ets；Web public/app.js</td></tr>
+      <tr><td><strong>事件闭环管理</strong></td><td>待确认 → 已确认 → 已处置／误报归档；处理人、排查结果、措施、触发快照、只追加不覆盖</td><td class="ref">MonitorStore.ets:132-146<br>store.mjs:145-162</td></tr>
+      <tr><td><strong>数据统计分析</strong></td><td>近 7 天逐日 / 近 6 月逐月趋势、建筑/测点/类型频次、归档率；云端另有平均响应时长与真 .xlsx 六表导出</td><td class="ref">MonitorStore.ets:186-214<br>operations.mjs:132-141</td></tr>
+    </tbody>
+  </table>
+
+  <h3>三项创新拓展 → 代码落点</h3>
+  <table>
+    <thead><tr><th>创新项</th><th>实现</th><th>诚实的限定</th></tr></thead>
+    <tbody>
+      <tr><td><strong>多维度监测</strong></td><td>温湿度实测、ΔT/ΔRH 独立分级、结构异常 + 环境突变同时满足连续 3 窗 → "多维联合"预警（metric 5）</td><td>只是<strong>相关性提示</strong>，不能证明温湿度造成裂缝</td></tr>
+      <tr><td><strong>远程监控</strong></td><td>Wi-Fi + 现场转发 + HTTPS 上云 + Web/APP 统一事件库</td><td>5G 模组与 IoTDA <strong>未接入</strong>，是按场景做的减法</td></tr>
+      <tr><td><strong>多终端协同</strong></td><td>按等级 × 角色 × 楼栋分发、APP/Web 共享接单与处置状态、超时企业微信催办</td><td>APP 被系统杀死后<strong>不保证</strong>即时推送，需厂商推送通道</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box b-info"><span class="bt">答辩时最该先说的一句</span>
+    <p>"我们做的不是一台更准的裂缝仪，而是把<strong>监测的时间连续性</strong>和<strong>报警之后的责任闭环</strong>补齐。"这句话能把后面所有技术细节（连续窗口、事件 ID、状态机、超时催办）串成一条主线，而不是散件罗列。</p>
+  </div>
+</section>
+
+<section id="s2">
+  <h2 class="sec"><span class="num">02</span> 总体架构：三层计算、三条链路</h2>
+  <p class="lead">整套系统分三种计算环境、三种数据通路；理解"为什么需要三条路"比记住"能上云"重要得多。</p>
+
+  <div class="figure">
+    <svg viewBox="0 0 940 470" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+      <rect x="0" y="0" width="940" height="470" fill="#fbfcf9"/>
+      <!-- layer bands -->
+      <rect x="18" y="20" width="904" height="118" rx="10" fill="#e8f1ec" stroke="#cfded4"/>
+      <rect x="18" y="150" width="904" height="118" rx="10" fill="#eaf0f8" stroke="#d3ddeb"/>
+      <rect x="18" y="280" width="904" height="160" rx="10" fill="#fbf0e8" stroke="#ecd9c8"/>
+      <text x="34" y="42" font-size="12" font-weight="700" fill="#1f5d4f">① 板端 · Hi3861 / LiteOS-M / C —— 唯一必须永远在跑的一层</text>
+      <text x="34" y="172" font-size="12" font-weight="700" fill="#2b4c78">② 现场常开电脑 · Node.js bridge.mjs —— 协议转换 + 断网缓存</text>
+      <text x="34" y="312" font-size="12" font-weight="700" fill="#b7582b">③ 云端 · Node.js 24 + SQLite + Caddy —— 统一事件库与协同</text>
+
+      <!-- board internals -->
+      <g font-size="11.5" fill="#22303c">
+        <rect x="36" y="56" width="126" height="60" rx="7" fill="#ffffff" stroke="#cfded4"/>
+        <text x="99" y="80" text-anchor="middle" font-weight="700">拉杆 + ADS1115</text><text x="99" y="99" text-anchor="middle" fill="#65757f">A0 电压 → mm</text>
+        <rect x="174" y="56" width="126" height="60" rx="7" fill="#ffffff" stroke="#cfded4"/>
+        <text x="237" y="80" text-anchor="middle" font-weight="700">MPU6050 ① 0x68</text><text x="237" y="99" text-anchor="middle" fill="#65757f">静态重力 → 倾角</text>
+        <rect x="312" y="56" width="126" height="60" rx="7" fill="#ffffff" stroke="#cfded4"/>
+        <text x="375" y="80" text-anchor="middle" font-weight="700">MPU6050 ② 0x69</text><text x="375" y="99" text-anchor="middle" fill="#65757f">去重力 → 振动 RMS</text>
+        <rect x="450" y="56" width="112" height="60" rx="7" fill="#ffffff" stroke="#cfded4"/>
+        <text x="506" y="80" text-anchor="middle" font-weight="700">SHT20 0x40</text><text x="506" y="99" text-anchor="middle" fill="#65757f">温度 / 湿度</text>
+        <rect x="574" y="56" width="150" height="60" rx="7" fill="#1f5d4f" stroke="#1f5d4f"/>
+        <text x="649" y="80" text-anchor="middle" font-weight="700" fill="#ffffff">BmEvaluate 判定内核</text><text x="649" y="99" text-anchor="middle" fill="#d6e8df">基线 · 阈值 · 3/5 窗</text>
+        <rect x="736" y="56" width="166" height="60" rx="7" fill="#ffffff" stroke="#cfded4"/>
+        <text x="819" y="80" text-anchor="middle" font-weight="700">PCF8574 蜂鸣器 / LED</text><text x="819" y="99" text-anchor="middle" fill="#65757f">分级节奏 · 不依赖公网</text>
+      </g>
+      <path d="M162 86 H174 M300 86 H312 M438 86 H450 M562 86 H574 M724 86 H736" stroke="#7fa392" stroke-width="1.6" marker-end="url(#ar)"/>
+      <text x="340" y="130" font-size="11" fill="#65757f">全部挂在 GPIO9=SCL / GPIO10=SDA 的同一条 I²C 总线上，100Hz 采样、1 秒一窗、60 帧 RAM 环形缓存</text>
+
+      <!-- links -->
+      <path d="M250 138 V150" stroke="#2b4c78" stroke-width="1.8" marker-end="url(#arb)"/>
+      <path d="M640 138 V280" stroke="#2b4c78" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arb)"/>
+      <text x="256" y="166" font-size="11" fill="#2b4c78" font-weight="700">分支① 局域网直连 APP（:8080）</text>
+      <text x="646" y="210" font-size="11" fill="#2b4c78" font-weight="700">分支② 上云主链路</text>
+
+      <g font-size="11.5" fill="#22303c">
+        <rect x="36" y="186" width="210" height="62" rx="7" fill="#ffffff" stroke="#d3ddeb"/>
+        <text x="141" y="210" text-anchor="middle" font-weight="700">HTTP GET 增量取数</text><text x="141" y="229" text-anchor="middle" fill="#65757f">after=seq &amp; boot=bootId</text>
+        <rect x="262" y="186" width="210" height="62" rx="7" fill="#ffffff" stroke="#d3ddeb"/>
+        <text x="367" y="210" text-anchor="middle" font-weight="700">磁盘 spool 原子缓存</text><text x="367" y="229" text-anchor="middle" fill="#65757f">.tmp → rename，断云可补传</text>
+        <rect x="488" y="186" width="210" height="62" rx="7" fill="#ffffff" stroke="#d3ddeb"/>
+        <text x="593" y="210" text-anchor="middle" font-weight="700">HTTPS 上传 / 命令回执</text><text x="593" y="229" text-anchor="middle" fill="#65757f">Bearer gatewayToken</text>
+      </g>
+      <path d="M246 217 H262 M472 217 H488" stroke="#7f9ab8" stroke-width="1.6" marker-end="url(#arb)"/>
+      <path d="M698 217 H760 V280" stroke="#b7582b" stroke-width="1.8" fill="none" marker-end="url(#aro)"/>
+
+      <!-- cloud -->
+      <g font-size="11.5" fill="#22303c">
+        <rect x="36" y="326" width="196" height="72" rx="7" fill="#ffffff" stroke="#ecd9c8"/>
+        <text x="134" y="352" text-anchor="middle" font-weight="700">server.mjs · HTTP API</text><text x="134" y="371" text-anchor="middle" fill="#65757f">鉴权 / SSE / 长轮询 / 报表</text>
+        <rect x="246" y="326" width="196" height="72" rx="7" fill="#ffffff" stroke="#ecd9c8"/>
+        <text x="344" y="352" text-anchor="middle" font-weight="700">store.mjs · SQLite</text><text x="344" y="371" text-anchor="middle" fill="#65757f">统一事件 / 乐观锁 / 幂等</text>
+        <rect x="456" y="326" width="196" height="72" rx="7" fill="#ffffff" stroke="#ecd9c8"/>
+        <text x="554" y="352" text-anchor="middle" font-weight="700">operations.mjs</text><text x="554" y="371" text-anchor="middle" fill="#65757f">分级推送 / 超时催办 / 日报</text>
+        <rect x="666" y="326" width="236" height="72" rx="7" fill="#ffffff" stroke="#ecd9c8"/>
+        <text x="784" y="352" text-anchor="middle" font-weight="700">Caddy 2.11.9 · 公网 IP 证书</text><text x="784" y="371" text-anchor="middle" fill="#65757f">443 → 127.0.0.1:8787</text>
+      </g>
+      <path d="M232 362 H246 M442 362 H456 M652 362 H666" stroke="#d0a586" stroke-width="1.6" marker-end="url(#aro)"/>
+      <g font-size="11.5" fill="#22303c">
+        <rect x="36" y="408" width="270" height="26" rx="6" fill="#f3f7f2" stroke="#cfded4"/>
+        <text x="171" y="425" text-anchor="middle">多部 OpenHarmony APP（云端协同）</text>
+        <rect x="320" y="408" width="230" height="26" rx="6" fill="#f3f7f2" stroke="#cfded4"/>
+        <text x="435" y="425" text-anchor="middle">Web 管理后台（浏览器 / SSE）</text>
+        <rect x="564" y="408" width="338" height="26" rx="6" fill="#f3f7f2" stroke="#cfded4"/>
+        <text x="733" y="425" text-anchor="middle">企业微信群机器人（超时催办，独立于 APP 运行）</text>
+      </g>
+      <path d="M344 398 V408 M554 398 V408 M784 398 V408" stroke="#d0a586" stroke-width="1.4" marker-end="url(#aro)"/>
+      <text x="40" y="300" font-size="11" fill="#b7582b">分支③ 板端 → 现场声光：完全不经过任何网络，公网断了、服务器挂了、手机没电，蜂鸣器照响</text>
+      <defs>
+        <marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#7fa392"/></marker>
+        <marker id="arb" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#2b4c78"/></marker>
+        <marker id="aro" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#b7582b"/></marker>
+      </defs>
+    </svg>
+    <p class="figcap">图 1　三层计算环境与三条数据通路。板端是唯一"必须永远在跑"的一层；现场电脑和云端都是增强层。</p>
+  </div>
+
+  <h3>三条链路各自解决什么问题</h3>
+  <div class="grid2">
+    <div class="card"><h4>① 板端 → 现场声光（安全底线）</h4><p>蜂鸣器/LED 由采集任务直接经 PCF8574 驱动。只要板子有电，报警就在。这是整套系统"不会因为任何外部依赖失效而失明"的根本保证。</p></div>
+    <div class="card"><h4>② 板端 → APP 局域网直连（离线模式）</h4><p>手机与板子同网段，直接 GET <code>:8080/api/v1/telemetry</code>，存本机 RDB。适合现场调试、巡检和无公网的场景，台账是<strong>本机</strong>的。</p></div>
+    <div class="card"><h4>③ 板端 → 现场电脑 → 云（协同模式）</h4><p>bridge 增量取数、HTTPS 上传，云端去重入库，多部手机与 Web 共享同一份事件与处置记录。云端服务器<strong>无法</strong>直接访问板子的局域网地址，所以必须有这台现场电脑。</p></div>
+    <div class="card"><h4>为什么不传原始波形</h4><p>板端 100Hz × 三轴 = 每秒 300 个原始数据点；上云只传<strong>1 秒一帧的采样摘要 + 事件</strong>。管理者要的是"这栋楼怎么样"，不是"第 137 个采样点是多少"。</p></div>
+  </div>
+
+  <div class="box b-warn"><span class="bt">架构上的单点，要主动承认</span>
+    <p>现场转发电脑是<strong>单点</strong>：它关机/休眠、板子 DHCP 地址变了，云端就显示离线，实时链路中断。缓解手段有三：板端照常采集与声光、bridge 磁盘 spool 断云补传、Windows 登录自启动 + 监督进程自动拉起。但<strong>没有冗余网关</strong>，这一点不必辩解，说清取舍更可信。</p>
+  </div>
+</section>
+
+<section id="s3">
+  <h2 class="sec"><span class="num">03</span> 感知层：器件、总线与换算</h2>
+  <p class="lead">五种量用最经济的器件测出来；这一层最容易被评为"套模块"，讲清原理和边界才显出工程量。</p>
+
+  <h3>器件与 I²C 地址表</h3>
+  <table>
+    <thead><tr><th>测什么</th><th>器件 / 7 位地址</th><th>物理原理</th><th>输出量</th></tr></thead>
+    <tbody>
+      <tr><td>裂缝相对位移</td><td>无源拉杆电位计 → ADS1115 A0（0x48）</td><td>裂缝张开带动滑动端，分压比变化；两点标定把电压线性映射成毫米</td><td><code>crackVoltage</code> / <code>displacementMm</code> / <code>crackWidthMm</code></td></tr>
+      <tr><td>构件倾角</td><td>MPU6050 ① AD0→GND（0x68）</td><td>静止时三轴加速度主要是重力，用 atan2 求重力方向相对安装姿态的偏离</td><td><code>tiltPitchDeg</code> / <code>tiltRollDeg</code></td></tr>
+      <tr><td>楼板振动</td><td>MPU6050 ② AD0→3.3V（0x69）</td><td>逐轴低通估计重力并扣除，剩下动态加速度求窗 RMS 与峰值</td><td><code>vibrationRmsG</code> / <code>vibrationPeakG</code></td></tr>
+      <tr><td>温度 / 湿度</td><td>SHT20（0x40，底板自带）</td><td>非保持主机命令 0xF3 / 0xF5，先校验 CRC8 再换算</td><td><code>temperatureC</code> / <code>humidityPct</code> 及 ΔT / ΔRH</td></tr>
+      <tr><td>现场声光</td><td>PCF8574（0x21，底板自带）</td><td>P1 蜂鸣器（本机 BSP 低有效）、P2 LED；基础输出字节 0x96</td><td><code>alarmOn</code> / <code>alarmHardwareOk</code></td></tr>
+      <tr><td>可选电量</td><td>ADS1115 A1（默认关闭）</td><td>1S 锂电 10k+10k 分压，3300mV→0%、4200mV→100% 线性估算</td><td><code>batteryValid</code> / <code>batteryMv</code> / <code>batteryPercent</code></td></tr>
+    </tbody>
+  </table>
+  <p class="small">接线：GPIO9=SCL、GPIO10=SDA（<strong>按 GPIO 编号，不是排针序号</strong>）、全部共地、3.3V 电平。所有地址都是 7 位，底层驱动内部完成左移，不能把配置里的 0x68 改成 0xD0。</p>
+
+  <div class="box b-key"><span class="bt">为什么必须用两块 MPU6050（高频追问）</span>
+    <p>倾角要<strong>静</strong>——用一整窗 100 个样本取平均，抑制瞬时抖动；振动要<strong>动</strong>——每一个样本都扣掉重力估计值算动态量。若共用一个模块，同一组数据既要"平均掉抖动"又要"保留抖动"，目标互相冲突，且振动 MPU 需牢固贴在楼板模型上、倾角 MPU 需固定在可缓慢转动的构件上，安装姿态也不同。用两个地址（0x68 / 0x69）并联在同一总线上，成本只多一个几块钱的模块，换来两个指标各自可信。<span class="ref">hi3861_main.c:149-163, 203-213</span></p>
+  </div>
+
+  <h3>裂缝换算：两步不能混为一谈</h3>
+  <pre><code>/* 第一步：接线时做一次 —— 电压 → 毫米的比例标定 */
+x_mm = (V - BM_CRACK_V0) × BM_STROKE_MM / (BM_CRACK_V1 - BM_CRACK_V0)
+
+/* 第二步：安装后做一次 —— 当前位置 → 零变化的基准 */
+Δcrack_mm = (x_mm - 安装基线 x_mm) × BM_CRACK_DIRECTION
+估算裂缝宽度 = max(0, BM_INITIAL_CRACK_MM + Δcrack_mm)</code></pre>
+  <p>第一步写死在 <code>board_config.h</code>（实测电压端点 V0/V1、实测机械行程、张开方向、人工用塞尺量取的初始宽度），改了要重新编译烧录；第二步是手机/APP 点"设置安装基线"，只把比较零点挪到当前位置，<strong>基线存在板端 RAM，断电就要重标</strong>。默认 <code>100mm / 0~3.3V</code> 只是可编译的示例值，文档反复强调"不能把示例参数视为实测精度"。</p>
+  <p>代码上第二步由 <code>BmCalibrate()</code> 完成：它先把 <code>BmCore</code> 清零，再用<strong>绝对原始帧</strong>记录位移、俯仰、横滚、温度、湿度五个零点；之后每帧在 <code>BmEvaluate()</code> 里减去这些零点，并做角度跨 ±180° 归一化（<code>AngleDiff</code>）。<span class="ref">monitor_core.c:19-25, 41-53, 87-95</span></p>
+  <p>ADS1115 配 ±4.096V、128SPS、单端单次转换，125µV/LSB。<strong>量程配置不等于输入耐压</strong>：VDD=3.3V 时 A0/A1 不得超过 3.3V，不能直接接 5V 或锂电池。</p>
+
+  <h3>有效位图 validMask：整套系统的数据诚实度</h3>
+  <table>
+    <thead><tr><th>位</th><th>1</th><th>2</th><th>4</th><th>8</th><th>16</th><th>合计</th></tr></thead>
+    <tbody><tr><td>含义</td><td>位移</td><td>倾角</td><td>振动</td><td>温度</td><td>湿度</td><td><strong>31 = 全部有效</strong></td></tr></tbody>
+  </table>
+  <p>例如 29 = 缺倾角、27 = 缺振动、7 = 缺温湿度。<strong>数值字段永远输出有限数，但只有对应位有效才能用于测量、趋势和判定</strong>；传感器失效时既不把旧结构告警归零，也不把缺测的 0 当作"恢复正常"，还会额外产生"设备故障"关注级事件（metric 6）。多维联合要求 mask 命中 <code>BM_VALID_FUSION = 27</code>（位移+倾角+温度+湿度，振动可选）。<span class="ref">board_config.h:41-50；monitor_core.c:96-112</span></p>
+</section>
+
+<section id="s4">
+  <h2 class="sec"><span class="num">04</span> 固件运行时：三任务与 100Hz 相位调度</h2>
+  <p class="lead">这一段是全项目最像嵌入式工程的地方：用相位调度让慢速器件不阻塞高速采样，用任务优先级保证网络永远拖不垮采集。</p>
+
+  <h3>三任务隔离</h3>
+  <pre><code>/* hi3861_main.c:454-458 */
+osThreadAttr_t sensor = {.name="bm-sensor", .stack_size=6144, .priority=osPriorityAboveNormal};
+osThreadAttr_t wifi   = {.name="bm-wifi",   .stack_size=6144, .priority=osPriorityNormal};
+osThreadAttr_t http   = {.name="bm-http",   .stack_size=8192, .priority=osPriorityBelowNormal};
+/* Only SensorTask accesses I2C. Wi-Fi/HTTP cannot stop local monitoring. */</code></pre>
+  <ul>
+    <li><strong>SensorTask</strong>（最高优先级）：独占 I²C，采集 + 判定 + 驱动声光 + 维护 60 帧环形缓存。</li>
+    <li><strong>WifiTask</strong>：连 2.4GHz WPA2、DHCP、打印实际 IP；断线重连循环。它失败不影响 SensorTask。</li>
+    <li><strong>HttpTask</strong>（最低）：单 worker，<code>accept</code> → 收请求 → 处理 → 关闭连接，收发各设 2 秒超时。</li>
+  </ul>
+  <p>控制类请求（标定、声光自检、结束裂缝报警）并<strong>不</strong>在 HTTP 任务里操作硬件，而是置一个标志（<code>g_calRequest</code> / <code>g_testRequest</code> / <code>g_crackEndedEventSeq</code>），由采集任务在锁内读取、在下一窗生效。这样彻底避免了跨任务争用总线，也解释了"为什么 202 只是接受、不是执行完成"。</p>
+
+  <h3>100Hz 相位调度（phase 0…99，每 10ms 一拍）</h3>
+  <table>
+    <thead><tr><th>phase</th><th>动作</th><th>为什么放在这里</th></tr></thead>
+    <tbody>
+      <tr><td>每拍</td><td>各读一次两块 MPU 的 0x3B 起 6 字节加速度寄存器；倾角累加到 <code>tiltSum</code>，振动扣重力后累加平方、更新峰值</td><td>100Hz 是主节奏，绝不允许被慢器件阻塞</td></tr>
+      <tr><td>0</td><td>启动 ADS A0 转换、启动 SHT20 温度测量（0xF3）</td><td>非保持主机模式：先发命令，稍后取结果</td></tr>
+      <tr><td>2</td><td>读 ADS 转换结果，算电压与位移，置 bit 1</td><td>128SPS 转换需要时间，隔 2 拍读取</td></tr>
+      <tr><td>10</td><td>读温度结果（校验 CRC8）、启动湿度测量（0xF5）</td><td>SHT20 测量耗时远大于 10ms</td></tr>
+      <tr><td>16</td><td>读湿度结果，置 bit 16</td><td>同上</td></tr>
+      <tr><td>20 / 22</td><td>电池分压：启动 A1 转换 / 读结果并算 mV 与百分比</td><td>默认 <code>BM_BATTERY_ENABLED=0</code>，跳过</td></tr>
+      <tr><td>每 10 拍</td><td>根据上一窗等级驱动蜂鸣器/LED（约 100ms 一次刷新）</td><td>声光不占满 CPU，但节奏足够密</td></tr>
+      <tr><td>100</td><td>结算这一秒窗口：有效性检查 → 基线 → <code>BmEvaluate</code> → 写环形缓存 → 打印日志</td><td>一帧 = 1 秒，seq 递增</td></tr>
+    </tbody>
+  </table>
+  <p>调度靠 <code>nextTick += osKernelGetTickFreq()/100</code> 配合 <code>osDelayUntil</code>，不是简单 <code>sleep(10)</code>，因此长期运行不会累积漂移；若已经落后于目标 tick，就重置基准并 <code>osDelay(1)</code> 让出 CPU。<span class="ref">hi3861_main.c:144-145, 199-256</span></p>
+
+  <h3>一帧数据怎样才算有效</h3>
+  <ul>
+    <li><strong>时间完整性</strong>：<code>frame.uptimeMs - sampleAt &lt; 1200ms</code>（不允许 &gt;20% 时序漂移）。</li>
+    <li><strong>样本完整性</strong>：倾角/振动各自 <code>count ≥ 90</code>（100 次里允许丢 &lt;10%）。</li>
+    <li><strong>饱和检查</strong>：MPU 原始值超过 ±32000 视为饱和无效。</li>
+    <li><strong>重力模检查</strong>：倾角三轴平均模必须在 0.8~1.2g，否则这一窗的倾角无效（剧烈晃动时不硬给角度）。</li>
+    <li><strong>CRC</strong>：SHT20 三字节结果先验 CRC8（多项式 0x31），再换算并做 -40~125°C / 0~100%RH 范围检查。</li>
+  </ul>
+
+  <h3>声光分级节奏与"结束本次裂缝报警"</h3>
+  <pre><code>/* hi3861_main.c:190-193 */
+int level = BmAudibleLevel(&amp;previous, endedEvent);
+int on = NowMs() &lt; testUntil || (level &gt;= 3) ||
+         (level == 2 &amp;&amp; phase % 50 &lt; 25) || (level == 1 &amp;&amp; phase &lt; 10);</code></pre>
+  <p>紧急常响、预警半占空间歇、关注每窗只短响一下、自检 5 秒。<code>BmAudibleLevel()</code> 与 <code>BmMaxLevel()</code> 的差别只有一处：前者在 <code>endedCrackEvent</code> 与当前裂缝 <code>eventSeq[0]</code> 匹配时<strong>跳过裂缝这一项对声光的贡献</strong>，其他 6 个指标照常报警，<code>levels</code>、原始测量、历史事件都不清零。裂缝等级升级、恢复后复发、重新标定或重启都会清掉结束状态，不可能"一次点击永久静音"。<span class="ref">monitor_core.c:122-135；hi3861_main.c:238-240</span></p>
+
+  <h3>60 帧环形缓存与 HTTP 快照</h3>
+  <p><code>g_ring[60]</code> 由采集任务在锁内写入；HTTP worker 在锁内把有序帧<strong>复制</strong>到静态 <code>g_snapshot[60]</code>，然后在<strong>锁外</strong>做 JSON 序列化和发送。这样网络慢、客户端不读、甚至 TCP 卡住，都不会让采集任务举着互斥锁等待——又一处"网络不能拖垮采集"的代码级证据。<span class="ref">hi3861_main.c:334-363</span></p>
+  <div class="box b-warn"><span class="bt">缓存边界</span>
+    <p>60 帧 ≈ 60 秒，<strong>只存 RAM，断电清空</strong>。超过这个窗口的缺测<strong>无法补回</strong>，系统明确不生成占位"测量"；<code>gap=true</code> 只表示"同一次启动内客户端要的序号已超出缓存连续范围"，不能解释为"从上电到现在从未缺测"。</p>
+  </div>
+</section>
+
+<section id="s5">
+  <h2 class="sec"><span class="num">05</span> 判定内核：基线、阈值、3/5 窗迟滞</h2>
+  <p class="lead"><code>monitor_core.c</code> 只有 135 行，却是整个项目最值得逐行讲的文件。它是纯函数式内核，不碰硬件，因此可以在 PC 上用 GCC 直接单元测试。</p>
+
+  <h3>阈值表（<code>kLimits[5][3]</code>，源码注释明确写 "Demonstration thresholds only"）</h3>
+  <table>
+    <thead><tr><th>指标（除振动外均取绝对值，且是相对安装基线的变化）</th><th>关注 1</th><th>预警 2</th><th>紧急 3</th></tr></thead>
+    <tbody>
+      <tr><td>裂缝位移 |Δx|</td><td>0.5 mm</td><td>1.0 mm</td><td>2.0 mm</td></tr>
+      <tr><td>倾角 max(|pitch|, |roll|)</td><td>1°</td><td>3°</td><td>5°</td></tr>
+      <tr><td>动态加速度 RMS</td><td>0.05 g</td><td>0.15 g</td><td>0.30 g</td></tr>
+      <tr><td>温度变化 |ΔT|</td><td>2 °C</td><td>5 °C</td><td>8 °C</td></tr>
+      <tr><td>湿度变化 |ΔRH|</td><td>5 pp</td><td>10 pp</td><td>20 pp</td></tr>
+    </tbody>
+  </table>
+  <p><code>Classify()</code> 先 <code>fabsf</code> 再从高到低比较，返回 0/1/2/3。<strong>只有 5 个指标进这张表</strong>；第 6 个"多维联合"和第 7 个"设备故障"是派生的。</p>
+
+  <h3><code>Confirm()</code>：升 3 窗、降 5 窗，且每级独立计数</h3>
+  <pre><code>/* monitor_core.c:61-83 —— 摘核心逻辑 */
+for (int level = 1; level &lt;= 3; ++level) {
+    int *count = &amp;c-&gt;rises[m][level-1];
+    if (target &gt;= level) { if (*count &lt; 3) ++*count; } else *count = 0;
+    if (*count &gt;= 3 &amp;&amp; level &gt; next) next = level;   /* 升级：连续 3 窗 */
+}
+if (next &gt; c-&gt;levels[m]) { c-&gt;levels[m] = next; c-&gt;eventSeq[m] = seq; ... }
+if (target &lt; c-&gt;levels[m]) {
+    if (++c-&gt;counts[m] &gt;= 5) {                        /* 降级：连续 5 窗 */
+        c-&gt;levels[m] = c-&gt;candidates[m]; ...          /* 取 5 窗内的最高目标级 */
+    }
+} else c-&gt;counts[m] = 0;</code></pre>
+  <ul>
+    <li><strong>升级</strong>：三个等级各自有独立计数器 <code>rises[m][0..2]</code>，某级连续 3 窗达标才把当前级别抬上去。注释特意写了"1,2,1 仍然确认关注"——因为关注级计数器从未被打断。</li>
+    <li><strong>降级</strong>：必须连续 5 窗都低于当前级；且降级目标不是"最后一窗的值"，而是这 5 窗里<strong>最高的 target</strong>（<code>candidates</code>），避免在阈值附近抖动时一步掉到 0 又立刻弹回。</li>
+    <li><strong>事件序号</strong>：只在<strong>升级</strong>时把 <code>eventSeq[m]</code> 置为当前帧 seq；降到 0 时清零。持续同级不产生新序号——这是全系统"一条报警不会刷成十几条"的源头。</li>
+    <li><strong>失效打断</strong>：某指标 validMask 位无效时，清空它的升级与降级计数器，<strong>绝不把缺测当作恢复证据</strong>。</li>
+  </ul>
+  <div class="box b-key"><span class="bt">代价与收益，答辩要成对说</span>
+    <p>代价是<strong>损失约 3 秒实时性</strong>（1 秒一窗 × 3）；收益是把风吹、人走过、电源波动造成的单点尖峰全部滤掉。对"以月/年为单位缓慢演化"的结构监测，3 秒延迟完全可接受——这叫<strong>拿延迟换可靠性</strong>，是工业监测的常见做法，不是学生为了凑功能加的判断。</p>
+  </div>
+
+  <h3>两个派生指标</h3>
+  <pre><code>/* 多维联合（metric 5）：结构已关注 + 环境明显变化 → 直接判预警 2 */
+int fusion = (c-&gt;levels[0] &gt; 0 || c-&gt;levels[1] &gt; 0) &amp;&amp;
+             (fabsf(f-&gt;deltaTemperatureC) &gt;= 5 || fabsf(f-&gt;deltaHumidityPct) &gt;= 10) ? 2 : 0;
+
+/* 设备故障（metric 6）：未标定或任一传感器失效 → 关注 1 */
+Confirm(c, 6, ((f-&gt;validMask &amp; BM_VALID_ALL) != BM_VALID_ALL || !c-&gt;calibrated) ? 1 : 0, f-&gt;seq);</code></pre>
+  <p>联合规则的语义是"结构与环境变化同时出现，值得优先看一眼"，<strong>不是因果结论</strong>；文档明确写了"不能证明温湿度造成裂缝"。温湿度自身也各自有独立事件，不会因为参与联合就消失。</p>
+
+  <h3>7 个指标固定顺序</h3>
+  <p><code>levels[7]</code> 与 <code>eventSeq[7]</code> 的顺序在 C、ArkTS、Node 三端<strong>完全一致</strong>：<span class="tag t-green">0 裂缝位移</span> <span class="tag t-green">1 构件倾角</span> <span class="tag t-green">2 楼板振动</span> <span class="tag t-blue">3 温度变化</span> <span class="tag t-blue">4 湿度变化</span> <span class="tag t-orange">5 多维联合</span> <span class="tag t-orange">6 设备故障</span>。这个数组是三端共享的"隐形协议"，任何一端改顺序都会造成事件错位。</p>
+
+  <h3>基线不是随便能设的</h3>
+  <p>HTTP 收到 <code>/api/v1/calibrate</code> 时先读 <code>g_stable</code>，只有 ≥3 才置请求标志并返回 202。稳定性判据是一整套"全部有效 + 连续 3 窗几乎不动"：振动 RMS &lt; 0.02g、A0 电压相邻窗差 &lt; 2mV、pitch/roll 差 &lt; 0.2°、温度差 &lt; 0.5°C。<code>BmCalibrate()</code> 内部再独立检查"有效位全 31"与 <code>vibrationRmsG &lt; 0.05g</code>。<strong>两道闸门 + 三个不同的振动阈值</strong>（0.02 稳定性 / 0.05 标定 / 0.05 关注级），读代码时别混。<span class="ref">hi3861_main.c:214-227, 411-416；monitor_core.c:41-53</span></p>
+</section>
+
+<section id="s6">
+  <h2 class="sec"><span class="num">06</span> 板端协议：遥测包、增量取数与时间语义</h2>
+  <p class="lead">协议 v1 是纯 HTTP/1.1 + JSON，无 TLS（局域网），短连接、无缓存。设计重点全在"如何不丢、不重、不伪造"。</p>
+
+  <h3>接口一览</h3>
+  <table>
+    <thead><tr><th>方法 / 路径</th><th>鉴权</th><th>语义与返回</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /api/v1/telemetry?after=&lt;seq&gt;&amp;boot=&lt;bootId&gt;</code></td><td>无</td><td>200 + 遥测包；只返回大于 after 的缓存帧，最多 60 帧</td></tr>
+      <tr><td><code>POST /api/v1/calibrate</code></td><td><code>X-BM-Token</code></td><td>202 已接受 / 409 不满足稳定条件；需继续 GET 看 <code>calibrationId</code> 才叫完成</td></tr>
+      <tr><td><code>POST /api/v1/alarm-test</code></td><td><code>X-BM-Token</code></td><td>202，采集任务执行约 5 秒声光自检；必须现场听/看，不能只看 HTTP</td></tr>
+      <tr><td><code>POST /api/v1/crack-alarm/end?boot=&amp;baseline=&amp;event=</code></td><td><code>X-BM-Token</code></td><td>202 接受 / 409 身份不匹配或目标失效 / 404 旧固件无此接口</td></tr>
+      <tr><td colspan="3" class="small">通用状态码：401 密钥错误、404 路径或方法未实现（<code>/</code> 也没有网页）、413 请求头超 2048 缓冲、500 序列化异常、400 请求行解析失败。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>遥测包顶层字段</h3>
+  <table>
+    <thead><tr><th>字段</th><th>含义 / 容易答错的点</th></tr></thead>
+    <tbody>
+      <tr><td><code>protocol</code> / <code>deviceId</code></td><td>固定 1；固件 <code>BM_DEVICE_ID</code>，必须与手机/转发配置完全一致，否则整包拒收</td></tr>
+      <tr><td><code>bootId</code></td><td>启动时由 <strong>TRNG</strong> 取两个 32 位随机数拼成 16 位 hex。重启就变，用来区分"序号又从 1 开始"的新生命周期；TRNG 不可用则系统拒绝启动（宁可不跑，也不要身份不清）<span class="ref">hi3861_main.c:446-452</span></td></tr>
+      <tr><td><code>uptimeMs</code></td><td><strong>单调运行毫秒，不是 Unix 时间</strong>。板子没有 RTC，也没有 NTP</td></tr>
+      <tr><td><code>seq</code> / <code>oldestSeq</code> / <code>gap</code></td><td>最新帧序号 / 缓存最老帧序号 / 同启动内请求序号已超出连续缓存范围</td></tr>
+      <tr><td><code>alarmOn</code> / <code>alarmHardwareOk</code></td><td>快照瞬间是否正在驱动蜂鸣器（间歇关闭相位可能是 false）/ 最近一次 PCF8574 写入是否成功（<strong>不代表实际出声</strong>）</td></tr>
+      <tr><td><code>batteryValid</code> 等</td><td>只有 valid 为 true 时 mV / 百分比才可用；未接检测回路明确显示无效，不编造电量</td></tr>
+      <tr><td><code>requiredMask</code> / <code>signalValid</code> / <code>rssi</code></td><td>本固件期望的有效位全集（用于云端判断"设备就绪"）；Wi-Fi 信号有效性与 RSSI</td></tr>
+      <tr><td><code>crackAlarmEnded</code> / <code>crackEndedEventSeq</code></td><td>由采集任务<strong>实际应用声光过滤之后</strong>才置位，是"执行确认"而非"收到命令"</td></tr>
+      <tr><td><code>samples[]</code></td><td>按 seq 升序，最多 60 帧；没有新帧时仍带最新一帧给新页面用，客户端必须自己跳过已存序号</td></tr>
+    </tbody>
+  </table>
+
+  <h3>SensorFrame 的关键字段与"未标定"语义</h3>
+  <p>每帧含 <code>seq / uptimeMs / validMask / calibrated / calibrationId</code>，五个原始量、五个派生量（位移、pitch、roll、RMS、峰值、温湿度、ΔT、ΔRH），以及 <code>levels[7] / eventSeq[7]</code>。特别注意：</p>
+  <ul>
+    <li><code>calibrationId</code> = 标定成功那一帧的 seq，未标定为 0，直到下次标定保持不变——它是<strong>基线版本号</strong>，参与事件 ID 构成。</li>
+    <li>未标定时 <code>crackWidthMm = 0</code>，<strong>不可当作实测宽度</strong>；倾角字段是原始重力角而不是安装偏差；位移只是"电压换算出的行程位置"，不是裂缝变化量。</li>
+    <li>裂缝宽度带方向后可能算成负数，代码里 <code>max(0, ...)</code> 截断，但告警取的是<strong>变化绝对值</strong>——所以裂缝"闭合"方向大幅变化同样会报警。</li>
+  </ul>
+
+  <h3>时间是怎么"造"出来的（高频追问）</h3>
+  <pre><code>帧记录时间 = 接收方收到响应的墙上时间 − (包uptimeMs − 帧uptimeMs)</code></pre>
+  <p>板端只有单调时钟，所以 APP（<code>MonitorStore.ingest</code>）和云端（<code>store.exchange</code>）都用这个式子<strong>反推</strong>每帧的墙上时间。云端额外用 <code>min(now, packet.bridgeReceivedAt)</code>，即采用转发程序<strong>现场收到板端响应的时刻</strong>，避免断云重放时把历史数据的时间戳改成"今天"。网络时延、手机时钟误差会影响估计，因此文档反复声明：<strong>台账是"本机已收到数据的记录"，不宣称精确恢复原始发生时刻</strong>；首次看到已持续的异常时，快照只是"首次观察到的异常帧"，不伪造更早的触发时间。<span class="ref">通信协议.md:111-117；MonitorStore.ets:61；store.mjs:100-108</span></p>
+
+  <h3>三端各有一份 <code>validPacket</code> 校验</h3>
+  <p>C 端负责产出，ArkTS（<code>Models.ets:142-169</code>）、Node（<code>protocol.mjs:3-26</code>）各有一份入包校验：协议号、设备号、bootId 格式、seq 非负、samples ≤ 60 且<strong>严格连续递增</strong>、uptimeMs 单调且不超过包时间、validMask 0~31、calibrationId ≤ seq、11 个数值字段全为有限数、levels 长度 7 且 0~3、eventSeq 与 level 的联动（level&gt;0 必须 eventSeq&gt;0 且 ≤seq）、最后一帧 seq 必须等于包 seq。<strong>校验逻辑三端各写一遍</strong>是"宁可冗余也不信任网络"的取舍。</p>
+
+  <h3>去重 ID：一行代码撑起全系统幂等</h3>
+  <pre><code>/* cloud/protocol.mjs:27-29 */
+export function eventId(device, boot, frame, metric) {
+  return `${device}:${boot}:${frame.calibrationId}:${metric}:${frame.eventSeq[metric]}`;
+}
+/* 手机本地版（MonitorStore.ets:75）只是把冒号换成竖线 */
+样本ID = deviceId | bootId | seq
+事件ID = deviceId | bootId | calibrationId | metric | eventSeq[metric]</code></pre>
+  <p>五个维度：<strong>测点 / 上电周期 / 基线版本 / 指标 / 第几次触发</strong>。板端只在等级升级时换 eventSeq，所以持续同一级异常不会每 2 秒新建一条；重启换 bootId、重标换 calibrationId、升级换 eventSeq，都会正确产生新事件而不是覆盖旧事件。三端全部用 <code>INSERT OR IGNORE</code>，重复取数、补传、重放、应用重启都幂等。</p>
+</section>
+
+<section id="s7">
+  <h2 class="sec"><span class="num">07</span> 现场转发层 bridge：缓存、重放、命令闭环</h2>
+  <p class="lead"><code>cloud/bridge.mjs</code> 只有 92 行，却承担了"公网与局域网之间唯一桥梁"的全部职责，是断网可用性的关键。</p>
+
+  <h3>启动前的两道硬校验</h3>
+  <pre><code>/* bridge.mjs:9-12 */
+if(!['https:','http:'].includes(cloud.protocol) || ... ) throw Error('转发配置不完整');
+if(cloud.protocol !== 'https:' &amp;&amp; !['localhost','127.0.0.1','::1','[::1]'].includes(cloud.hostname)
+   &amp;&amp; process.env.BM_ALLOW_HTTP !== '1') throw Error('公网必须使用 HTTPS ...');</code></pre>
+  <p>公网地址<strong>强制 HTTPS</strong>，只有局域网联调可显式设 <code>BM_ALLOW_HTTP=1</code>。配置里有两个完全不同的凭证：<code>gatewayToken</code>（云端给设备签发的 32 字节随机串，用于 <code>Authorization: Bearer</code> + <code>X-Device-Id</code>）和 <code>boardToken</code>（板端静态 <code>X-BM-Token</code> 控制密钥）。文档特别提醒<strong>不能互相顶替</strong>。</p>
+
+  <h3>主循环（默认每 2 秒一轮）</h3>
+  <div class="timeline">
+    <div class="step"><b>① 增量取数</b>：<code>GET /api/v1/telemetry?after=${after}&amp;boot=${boot}</code>，收到后打上 <code>bridgeReceivedAt = Date.now()</code>，再过一遍 <code>validPacket</code>。</div>
+    <div class="step"><b>② 原子落盘</b>：文件名 <code>${bootId}-${12位补零seq}.json</code>，先写 <code>.tmp</code> 再 <code>renameSync</code> 成正式名。任何时刻断电都只会留下"完整文件或 tmp 文件"，不会留下半个 JSON。</div>
+    <div class="step"><b>③ 补传旧缓存</b>：扫描 spool 目录，按 <code>bridgeReceivedAt</code> 排序，最多 30 个批次；只有 <code>bootId</code> 不同或 <code>seq &lt; 当前seq</code> 的旧包才带 <code>bridgeReplay:true</code> 上传，成功后删文件。损坏缓存改名 <code>.invalid</code> 隔离，不阻塞后续批次。</div>
+    <div class="step"><b>④ 上传当前包</b>：<code>POST /api/gateway/exchange</code>，成功后删除对应 spool 文件，更新 <code>bridge-status.json</code>（进程号、最后成功/推进时间、bootId、seq、错误、积压数；<strong>不含凭证</strong>）。</div>
+    <div class="step"><b>⑤ 执行命令</b>：云端在 exchange 的响应里顺带返回最多 10 条 pending 命令，bridge 逐条执行（见下）。</div>
+  </div>
+  <p>重放包在云端被打上 <code>bridgeReplay</code> 标记：<strong>只补历史，不更新设备在线状态、不触发新通知、不下发命令</strong>。这条约束至关重要——否则断网两小时后恢复，会把几十条旧告警当成新事件重新轰炸一遍。<span class="ref">store.mjs:99-106, 123-128, 140-143</span></p>
+
+  <h3>命令闭环：整套代码里最严谨的一段</h3>
+  <pre><code>/* bridge.mjs:29-49 —— HTTP 202 只是"接受" */
+await request(board, `/api/v1/crack-alarm/end?...`, {}, {'X-BM-Token': boardToken});
+let confirmed = false;
+for (let i = 0; i &lt; 5 &amp;&amp; Date.now() &lt; command.expires; i++) {
+  const p = await request(board, '/api/v1/telemetry?after=0&amp;boot=');
+  if (!validPacket(p, config.deviceId)) throw Error('设备响应协议错误');
+  await exchange(p);                       // 顺便把新状态交给云端独立验证
+  if (p.bootId === command.bootId &amp;&amp; p.crackAlarmEnded &amp;&amp;
+      p.crackEndedEventSeq === command.eventSeq &amp;&amp;
+      p.samples.at(-1)?.calibrationId === command.calibrationId) { confirmed = true; break; }
+  await delay(300);
+}
+if (!confirmed) throw Error('设备尚未确认执行，或事件已经变化');
+await request(cloud, `/api/gateway/commands/${id}/result`, {status:'succeeded', ...});</code></pre>
+  <p>最多 5 次、每次间隔 300ms 去读板端遥测，必须看到 <strong>bootId / 基线版本 / 事件序号 / 采集任务已应用的结束标志</strong>四者全匹配才回报成功；任何一步不满足就上报 <code>failed</code>。云端 <code>commandResult()</code> 并不信任这个回报，它<strong>再独立验一遍</strong> <code>device.packet</code> 里的 <code>crackAlarmEnded</code>、bootId、endedSeq、calibrationId，并且要求 <code>lastAdvance</code> 在 12 秒内。<span class="ref">store.mjs:178-197</span></p>
+  <div class="box b-key"><span class="bt">为什么值得主动讲，而不是等老师问</span>
+    <p>大多数学生项目把"HTTP 202 / 接口调用成功"直接当"设备已执行"。这里用了<strong>三方校验</strong>（板端执行态 → 转发读回 → 云端独立复核）和 30 秒命令有效期，把"按钮点了但蜂鸣器还在响"这种最常见的演示翻车场景从设计上堵住了。它体现的是工程严谨性，比多加一个功能更有说服力。</p>
+  </div>
+  <p class="small">其他细节：命令过期（<code>Date.now() &gt;= command.expires</code>）直接跳过；未知 action 报"不支持的设备命令"；失败回报本身也用 try/catch 包住，避免网络故障导致主循环崩溃；spool 超过 10000 个批次时每分钟告警一次，提醒检查磁盘。</p>
+</section>
+
+<section id="s8">
+  <h2 class="sec"><span class="num">08</span> 云端服务：数据模型与幂等入库</h2>
+  <p class="lead">Node.js 22.17+（实际部署 24.22.2）内置 <code>node:sqlite</code>，<strong>零第三方运行时依赖</strong>，不需要 npm install。这一层是整个系统"唯一事实来源"。</p>
+
+  <h3>模块分工</h3>
+  <table>
+    <thead><tr><th>文件</th><th>职责</th></tr></thead>
+    <tbody>
+      <tr><td class="ref">server.mjs (137行)</td><td>HTTP 路由、安全响应头、登录限流、Cookie/Bearer 双鉴权、SSE 广播、1 秒调度器、静态资源</td></tr>
+      <tr><td class="ref">store.mjs (202行)</td><td>建表/迁移、用户与会话、设备凭证、<code>exchange()</code> 幂等入库、<code>act()</code> 状态机、命令闭环、清理</td></tr>
+      <tr><td class="ref">operations.mjs (175行)</td><td>迁移扩展表、推送规则、通知分发、超时催办、转派、疏散标记、收件箱、日报、统计报表</td></tr>
+      <tr><td class="ref">protocol.mjs (29行)</td><td>遥测包校验 <code>validPacket</code>、指标/等级名称、<code>eventId</code></td></tr>
+      <tr><td class="ref">bridge.mjs / import-mobile.mjs</td><td>现场转发 / 一次性离线历史迁移（互不混用）</td></tr>
+      <tr><td class="ref">xlsx.mjs / public/*</td><td>真 .xlsx 六表报表 / Web 单页应用与样式</td></tr>
+    </tbody>
+  </table>
+
+  <h3>数据库表（8 张基础表 + 迁移扩展）</h3>
+  <table>
+    <thead><tr><th>表</th><th>主键 / 关键字段</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><code>users</code></td><td>id, username, role, buildings(JSON), salt, scrypt hash, wecomUserId</td><td>五种角色 admin / property / logistics / security / leader；建筑范围 <code>*</code> 表示全校</td></tr>
+      <tr><td><code>sessions</code></td><td>hash(token)</td><td><strong>只存令牌哈希</strong>，12 小时有效</td></tr>
+      <tr><td><code>devices</code></td><td>id, building, floor, campus, pointTypes, gatewayHash, packet, lastSeen, lastAdvance, boot, seq</td><td>packet 里<strong>只保留最新一帧</strong>供状态展示，全量样本另有表</td></tr>
+      <tr><td><code>samples</code></td><td>(device, boot, seq)</td><td>原始帧 JSON + 反推时间；保留 7 天</td></tr>
+      <tr><td><code>alerts</code></td><td><strong>id = 五元组事件ID</strong>，status / recovered / ended / version / dueAt / assignee…</td><td>统一事件库，APP 与 Web 看的是同一行</td></tr>
+      <tr><td><code>actions</code></td><td>自增 id, eventId, kind, actor, note, terminal</td><td><strong>只追加</strong>的处置流水（接单/处置/误报/转派/设备命令）</td></tr>
+      <tr><td><code>notifications</code></td><td>自增 id, userId, eventId, kind, system, popup</td><td>每用户持久收件箱，各终端按 id 游标增量取</td></tr>
+      <tr><td><code>commands</code></td><td>id, eventId, status(pending/succeeded/failed/expired), expires</td><td>设备命令；<code>pending_command</code> 是<strong>条件唯一索引</strong>，同一事件只允许一条待执行命令</td></tr>
+      <tr><td><code>recipients</code> / <code>deliveries</code></td><td>(eventId,userId) / 幂等键 (eventId,userId,channel,phase)</td><td>接收人快照与群消息任务队列，幂等去重、失败重试</td></tr>
+      <tr><td><code>settings</code> / <code>audit</code> / <code>buildings</code> / <code>digests</code> / <code>mobile_imports</code></td><td>—</td><td>推送规则 / 操作审计 / 建筑台账 / 日报去重 / 历史导入对照表</td></tr>
+    </tbody>
+  </table>
+  <p><code>migrate()</code> 用 <code>PRAGMA table_info</code> 逐列判断再 <code>ALTER TABLE ADD COLUMN</code>，所以从 1.1 升级到 1.2.1 可以<strong>原地升级不丢数据</strong>；部署记录里逐表比对过升级前后的用户、建筑、告警、处置、审计数量完全一致。</p>
+
+  <h3><code>exchange()</code>：一次事务里做完的七件事</h3>
+  <div class="timeline">
+    <div class="step"><b>① 校验与防回退</b>：<code>validPacket(packet, device.id)</code>；非重放且同 boot 但 <code>seq &lt; 已存seq</code> → 409「拒绝过期采样」。</div>
+    <div class="step"><b>② 更新设备状态</b>：把 packet 里的 samples <strong>裁成只剩最新一帧</strong>存进 <code>devices.packet</code>，避免设备表被 60 帧 JSON 撑爆；<code>lastAdvance</code> 只在序号真的推进时更新（在线判定依据）。</div>
+    <div class="step"><b>③ 逐帧写样本</b>：<code>INSERT OR IGNORE INTO samples</code>，<code>.changes === 0</code> 就 <code>continue</code>——重复帧<strong>连事件遍历都不做</strong>，这是第二层去重。</div>
+    <div class="step"><b>④ 生成/恢复事件</b>：对新帧遍历 7 个指标。<code>levels[m] &gt; 0</code> → 用 <code>eventId()</code> 尝试 <code>INSERT OR IGNORE INTO alerts</code>，<strong>只有真的插入成功才调用 <code>notify()</code> 发通知</strong>；<code>levels[m] === 0</code> 且该指标有效 → 把同设备/同 boot/同基线/同指标、且快照 seq ≤ 当前 seq 的未恢复事件标记 <code>recovered=1</code>。</div>
+    <div class="step"><b>⑤ 对账实时快照</b>：防止"一大堆积压帧上传完，而更新的恢复帧其实早就被去重跳过"的时序漏洞——拿实时 packet 的最新帧再独立做一次恢复判定。<span class="ref">store.mjs:121-128</span></div>
+    <div class="step"><b>⑥ 现场结束声光</b>：若最新包 <code>crackAlarmEnded</code> 且事件序号匹配，写 <code>alerts.ended=1</code>、追加一条设备动作、发"提示已结束"通知（测量与风险等级仍保留）。</div>
+    <div class="step"><b>⑦ 收尾</b>：<code>syncRecoveries()</code> 发恢复通知并取消未发群消息；<code>expire()</code> 清理过期命令；返回 <code>{acceptedSeq, commands: 最多10条pending命令}</code> 给 bridge。</div>
+  </div>
+  <div class="box b-info"><span class="bt">一个容易被忽略的语义区分</span>
+    <p>系统里三种"结束"完全独立记录：<strong>指标恢复</strong>（传感器条件回到阈值内）、<strong>本次声光提示结束</strong>（现场人工按钮，只停蜂鸣器）、<strong>人工处置归档</strong>（工单办结）。它们各自有字段/动作记录，绝不互相冒充。Web 详情里"已恢复 / 未观察到恢复""本次声光提示已结束"是分开显示的。</p>
+  </div>
+
+  <h3>安全设计（能答"这系统安全吗"）</h3>
+  <table>
+    <thead><tr><th>措施</th><th>实现位置</th></tr></thead>
+    <tbody>
+      <tr><td>口令存储：<code>scryptSync</code> + 每用户 16 字节随机 salt；校验用 <code>timingSafeEqual</code>（恒定时间比较，抗计时侧信道）；账号不存在时也用假 salt 算一次，避免枚举</td><td class="ref">store.mjs:43-56</td></tr>
+      <tr><td>会话：32 字节随机 token，<strong>数据库只存 SHA256</strong>；Web 用 HttpOnly + SameSite=Strict + Secure Cookie，APP 用 Bearer；12 小时过期</td><td class="ref">server.mjs:45, 55-56</td></tr>
+      <tr><td>登录限流：同 IP 10 分钟内最多 20 次；请求体上限 256KB；Origin 头校验防跨站写</td><td class="ref">server.mjs:31-43</td></tr>
+      <tr><td>响应头：CSP <code>default-src 'self'</code>、nosniff、Referrer-Policy、frame-ancestors 'none'、no-store</td><td class="ref">server.mjs:17-20</td></tr>
+      <tr><td>越权：<code>device()/alert()</code> 一律先按 <code>user.buildings</code> 过滤；<code>control()</code> 限定 admin / property / logistics 才能处置；保卫处只读</td><td class="ref">store.mjs:63-74</td></tr>
+      <tr><td>网关凭证：每设备独立随机串，服务端只存哈希；转发程序<strong>无法访问用户管理接口</strong>；Webhook 地址严格白名单 <code>qyapi.weixin.qq.com</code> 且只接受单个 key 参数</td><td class="ref">store.mjs:80-87；operations.mjs:144-151</td></tr>
+    </tbody>
+  </table>
+  <div class="box b-warn"><span class="bt">必须诚实说明的一点</span>
+    <p>板端 <code>X-BM-Token</code> 是<strong>局域网明文静态密钥</strong>，只用于"防误操作/防误接设备"，<strong>不是防攻击的安全机制</strong>；局域网 HTTP 也没有 TLS。真实部署应把板端隔离在专用 VLAN 并配合网络准入。云端侧的安全措施与板端侧是两回事，别混为一谈。</p>
+  </div>
+</section>
+
+<section id="s9">
+  <h2 class="sec"><span class="num">09</span> 协同业务：状态机、分级推送、超时催办</h2>
+  <p class="lead">"报警之后没人管"是监测系统最常见的失败方式。这一层把报警变成<strong>有负责人、有期限、有留痕、会升级</strong>的工单。</p>
+
+  <h3>事件状态机与乐观锁</h3>
+  <pre><code>待确认(0) ──接单──▶ 已确认(1) ──处置──▶ 已处置(2)
+                        └──误报──▶ 误报归档(3)
+/* store.mjs:149-151 */
+if (input.version !== e.version) fail(409, '事件已被其他人员更新，请刷新');
+if (!((e.status===0 &amp;&amp; next===1) || (e.status===1 &amp;&amp; (next===2||next===3)))) fail(409, ...);</code></pre>
+  <p>每次状态变更 <code>version = version + 1</code>。两个人同时点"接单"，后一个会收到 409「事件已被其他人员更新，请刷新」——这是多终端协同最容易忽略的并发问题。接单记录<strong>认领人、时间、终端（APP/Web）</strong>；处置时只有接单人本人或 admin/logistics 才能归档。所有动作写入 <code>actions</code> 表<strong>只追加</strong>，并同步取消该事件尚未发送的催办任务。<span class="ref">store.mjs:145-162；operations.mjs:90-100 转派</span></p>
+
+  <h3>分级提醒规则（PPT 第 8 页那张表）</h3>
+  <table>
+    <thead><tr><th>等级</th><th>默认提醒对象</th><th>确认期限 dueAt</th><th>群机器人</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag t-green">关注 1</span></td><td>负责该建筑的物业</td><td>24 小时</td><td>不建群任务</td></tr>
+      <tr><td><span class="tag t-orange">预警 2</span></td><td>物业 + 后勤主管</td><td>2 小时</td><td>创建，静默时段延后到结束</td></tr>
+      <tr><td><span class="tag t-red">紧急 3</span></td><td>物业 + 后勤 + 保卫</td><td><strong>3 分钟</strong></td><td>立即发送，<strong>绕过静默</strong></td></tr>
+    </tbody>
+  </table>
+  <p><code>eligible()</code> 判定："建筑范围可见" + "非 leader" + "角色阈值命中"（默认 <code>propertyMin=1 / logisticsMin=2 / securityMin=3</code>；保卫处在事件被标记<strong>涉及人员疏散</strong>时也会收到）。<code>notify()</code> 首次发事件时把命中者写入 <code>recipients</code> 表作为快照，后续进度/恢复消息只发给这批人，避免"人员权限变更后旧事件忽然冒出新接收人"。校领导不收逐条实时催办，只在每日 08:00 收前一天紧急事件<strong>日汇总</strong>。<span class="ref">operations.mjs:49-67, 125-130</span></p>
+
+  <h3>超时催办（tick 每秒跑一次）</h3>
+  <div class="timeline">
+    <div class="step"><b>到点</b>：<code>now &gt;= dueAt</code> 且 <code>status=0 &amp;&amp; recovered=0</code> → <code>escalated=1</code>，发"确认已超时"通知、写审计、创建一条 <code>phase='overdue'</code> 的群任务。</div>
+    <div class="step"><b>持续提醒</b>：距该事件最后一条通知超过 <code>reminderMinutes</code>（默认 5 分钟）就再提醒一次；紧急级绕过静默时段，其他等级静默期内不打扰（但收件箱不丢消息）。</div>
+    <div class="step"><b>群消息发送</b>：<code>dispatchDeliveries()</code> 取 pending/blocked/failed 且重试 &lt;5 的任务，先重新检查事件<strong>仍未接单、未恢复</strong>，再按当前权限重算 <code>@</code> 名单；Webhook 未配置或非法 → 状态置 <code>blocked</code> 并明确显示原因；失败按 <code>30s×2^n</code>（上限 1 小时）退避重试。</div>
+    <div class="step"><b>取消</b>：接单、指标恢复、权限变更时把未发送任务改为 <code>cancelled</code> 并写明原因，不会"人已经处理完了群还在 @ 人"。</div>
+  </div>
+  <div class="box b-warn"><span class="bt">"已受理" ≠ "已读" ≠ "已接单"</span>
+    <p>企业微信返回 <code>errcode=0</code> 只表示群机器人受理了这条消息；<strong>只有监测 APP 或 Web 里的接单操作才会改变事件状态并停止催办</strong>。这一点在交付文档里被反复强调，答辩时主动说会显得非常清楚自己在交付什么。</p>
+  </div>
+  <p class="small">为什么从自建应用改成群机器人：企业微信自建应用接口返回 60020，要求先设置可信域名/回调 URL 并把服务器 IP 加入可信 IP；项目没有域名也没有接收消息回调接口。改成群聊"消息推送" Webhook 后不依赖这些前置条件，代价是<strong>群内所有成员都能看到消息</strong>，所以系统只按角色与楼栋决定 <code>@</code> 名单，并提醒不要把无关人员拉进群。<span class="ref">企业微信与服务器配置.md</span></p>
+
+  <h3>实时同步：两种机制</h3>
+  <ul>
+    <li><strong>Web</strong>：<code>GET /api/stream</code> 是 SSE，服务端 <code>broadcast()</code> 在任何写操作后推 <code>event: refresh</code>；前端还有 5 秒定时刷新兜底。</li>
+    <li><strong>APP</strong>：<code>GET /api/changes?after=revision</code> 长轮询（最长挂 20 秒），服务端用 <code>waiters</code> 集合唤醒；外加前台<strong>1 秒后备轮询</strong>。revision 只是一个递增整数，<strong>不携带任何跨建筑业务数据</strong>，客户端收到变化信号后再按自己的权限去拉数据。</li>
+    <li><strong>通知游标</strong>：每台终端用 <code>cursor:${base}:${userId}</code> 单独保存 <code>after</code>，一台手机看了消息不会消耗另一台的消息；重新登录后可取最近 100 条收件箱。</li>
+  </ul>
+
+  <h3>统计与报表</h3>
+  <p><code>report()</code> 按可见建筑过滤后输出：日/周/月分组、类型分布、楼栋分布、归档率、<strong>平均响应时长</strong>（<code>claimedAt − time</code>）。<code>/api/reports/export</code> 用自写的 <code>workbook()</code> 生成<strong>真正的 .xlsx（六张工作表）</strong>，不是把 CSV 改后缀。APP 本地模式另有一套周/月统计，基于本机 RDB 约 60 个时间桶聚合，空桶断线、桶内短缺口可能被合并——文档明确说"不能把聚合线当作逐秒无缺测的证据"。</p>
+</section>
+
+<section id="s10">
+  <h2 class="sec"><span class="num">10</span> APP 与 Web：两种模式、两套同步</h2>
+  <p class="lead">APP 里其实并存着<strong>两套相互独立的数据体系</strong>，这是读这个工程最容易混淆的地方。</p>
+
+  <div class="grid2">
+    <div class="card"><h4>本地监测与维修台账（离线模式）</h4><p><code>MonitorService</code> 每 2 秒直接轮询板端 :8080，<code>MonitorStore</code> 写本机 RDB（devices / cursors / samples / alerts / actions / operations 六表）。页面：Index、Device、History、AlertDetail、Statistics。<strong>台账只在这台手机上</strong>，不自动合并上云。</p></div>
+    <div class="card"><h4>云端协同（在线模式，默认首屏）</h4><p><code>CloudService</code> 登录后长轮询 + 1 秒兜底同步统一事件库，页面 <code>Cloud.ets</code> 单页内按角色切换 tab。跨手机接单、处置、结束裂缝报警都在这一侧完成。<strong>APP 与 Web 共用同一个 eventId。</strong></p></div>
+  </div>
+  <p>1.2.1 把 <code>main_pages.json</code> 第一项改为 <code>pages/Cloud</code>，冷启动清除旧登录凭证但保留服务器地址、账号名和各账号通知游标，<strong>必须重新登录</strong>；同一进程前后台切换保留会话。这是修"模拟器打开旧版本、登录页进不去"时一起做的。</p>
+
+  <h3>APP 服务层的几个关键实现</h3>
+  <ul>
+    <li><strong>串行写队列</strong>：<code>MonitorService.write(job)</code> 把数据库写操作串到一条 Promise 链上，多个节点并行 HTTP 请求但写入不并发，避免 RDB 事务互相踩；失败也不会让队列卡死（<code>.catch(()=&gt;{})</code>）。<span class="ref">MonitorService.ets:46-50</span></li>
+    <li><strong>在线判定</strong>：不是"HTTP 能连通就算在线"，而是 <code>samples.length &gt; 0 &amp;&amp; now - lastAdvance &lt; 8000</code>；云端侧是 <code>Date.now() - lastAdvance &lt; 12000</code> 且 packet 里确实有帧。<strong>采样停止 8 秒即使 HTTP 可达也判离线</strong>。</li>
+    <li><strong>时间反推与去重</strong>：<code>MonitorStore.ingest</code> 在一个事务里写样本 + 事件 + 游标，用 <code>INSERT OR IGNORE</code>；<code>packet.gap</code> 为真时额外写一条 operations 记录"部分采样未能补传"。</li>
+    <li><strong>历史曲线</strong>：结构类指标只查<strong>最近一次安装基线</strong>（<code>(boot,baseline)=(SELECT ... ORDER BY time DESC LIMIT 1)</code>），防止重标前后数据被误连成一条曲线；温湿度显示绝对值。</li>
+    <li><strong>通知</strong>：<code>notificationManager</code> 发系统通知 + WantAgent 点击跳转到对应事件；<code>popup</code> 为真的高等级消息在前台弹对话框（60 秒内、非后台才弹）；通知 ID 由 eventId 哈希得到，同一事件复用同一个 ID 更新而非堆叠。</li>
+    <li><strong>地址校验</strong>：<code>CloudApi.validCloudAddress</code> 允许任意 HTTPS，HTTP 只允许 localhost / 127.0.0.1 / 10.x / 192.168.x / 172.16~31.x 这类本地网段，从客户端层面防止误填公网明文地址。</li>
+  </ul>
+  <div class="box b-warn"><span class="bt">APP 推送的能力边界（必须原样说）</span>
+    <p>实现的是<strong>云端持久收件箱 + APP 前台约 1~3 秒同步 + 本地系统通知</strong>。APP 被系统杀死或进程挂起后，<strong>不保证即时唤醒、锁屏推送</strong>，重新打开会补取消息。若验收要求"完全退出仍实时送达"，需要该 OpenHarmony 发行版的厂商推送通道或独立短信通道，<strong>此项未伪装为已完成</strong>。企业微信催办由服务器独立执行，不依赖 APP 存活。</p>
+  </div>
+
+  <h3>Web 端</h3>
+  <p>单页三视图：全校概览（校区/楼栋卡片、在线率、最高等级着色、8 种指标曲线）、预警与处置（筛选、触发快照、接单/转派/归档/疏散标记/结束裂缝报警）、接入与人员（登记设备/人员/建筑、推送规则、审计、群发送记录）。<code>snapshotRows()</code> 在详情里逐项显示触发时的完整帧，并明确标注"本窗无有效数据 / 无有效基线数据"；曲线遇到缺测、超过 8 秒间隔或基线版本变化就<strong>断开分段</strong>，不把断点连成直线。<span class="ref">public/app.js:15-18, 66-78</span></p>
+</section>
+
+<section id="s11">
+  <h2 class="sec"><span class="num">11</span> 一条报警的完整生命周期</h2>
+  <p class="lead">把前面所有层串起来：从拉杆被推动 1.2mm，到工单归档，中间发生了什么。</p>
+
+  <div class="figure">
+    <svg viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+      <rect x="0" y="0" width="920" height="420" fill="#fbfcf9"/>
+      <g font-size="11" fill="#65757f" font-weight="700">
+        <text x="20" y="28">板端 SensorTask</text><text x="205" y="28">板端判定内核</text><text x="390" y="28">HTTP / 环形缓存</text>
+        <text x="575" y="28">bridge → 云端</text><text x="755" y="28">协同与处置</text>
+      </g>
+      <g stroke="#e3e8e1" stroke-width="1">
+        <path d="M186 36 V400 M371 36 V400 M556 36 V400 M741 36 V400"/>
+      </g>
+      <g font-size="11.5" fill="#22303c">
+        <rect x="18" y="48" width="158" height="52" rx="7" fill="#e8f1ec" stroke="#cfded4"/>
+        <text x="97" y="69" text-anchor="middle" font-weight="700">t=0 拉杆张开 1.2mm</text><text x="97" y="88" text-anchor="middle" fill="#65757f">ADS A0 电压变化</text>
+        <rect x="203" y="112" width="158" height="60" rx="7" fill="#e8f1ec" stroke="#cfded4"/>
+        <text x="282" y="134" text-anchor="middle" font-weight="700">减基线 → 取 |Δx|</text><text x="282" y="153" text-anchor="middle" fill="#65757f">Classify → target=2</text>
+        <rect x="203" y="190" width="158" height="60" rx="7" fill="#1f5d4f" stroke="#1f5d4f"/>
+        <text x="282" y="212" text-anchor="middle" font-weight="700" fill="#fff">连续 3 窗确认</text><text x="282" y="231" text-anchor="middle" fill="#d6e8df">levels[0]=2，eventSeq=seq</text>
+        <rect x="18" y="268" width="158" height="52" rx="7" fill="#e8f1ec" stroke="#cfded4"/>
+        <text x="97" y="289" text-anchor="middle" font-weight="700">蜂鸣器/LED 间歇响</text><text x="97" y="308" text-anchor="middle" fill="#65757f">不依赖任何网络</text>
+        <rect x="388" y="190" width="158" height="60" rx="7" fill="#eaf0f8" stroke="#d3ddeb"/>
+        <text x="467" y="212" text-anchor="middle" font-weight="700">帧写入 g_ring[60]</text><text x="467" y="231" text-anchor="middle" fill="#65757f">GET ?after=seq 增量取</text>
+        <rect x="573" y="190" width="158" height="60" rx="7" fill="#eaf0f8" stroke="#d3ddeb"/>
+        <text x="652" y="212" text-anchor="middle" font-weight="700">spool 原子落盘</text><text x="652" y="231" text-anchor="middle" fill="#65757f">HTTPS exchange</text>
+        <rect x="573" y="268" width="158" height="60" rx="7" fill="#2b4c78" stroke="#2b4c78"/>
+        <text x="652" y="290" text-anchor="middle" font-weight="700" fill="#fff">eventId 五元组</text><text x="652" y="309" text-anchor="middle" fill="#dbe6f5">INSERT OR IGNORE 成功才通知</text>
+        <rect x="758" y="268" width="146" height="60" rx="7" fill="#fbf0e8" stroke="#ecd9c8"/>
+        <text x="831" y="290" text-anchor="middle" font-weight="700">物业+后勤收件箱</text><text x="831" y="309" text-anchor="middle" fill="#65757f">dueAt = t+2 小时</text>
+        <rect x="758" y="342" width="146" height="52" rx="7" fill="#fbf0e8" stroke="#ecd9c8"/>
+        <text x="831" y="363" text-anchor="middle" font-weight="700">接单 / 处置 / 归档</text><text x="831" y="382" text-anchor="middle" fill="#65757f">version+1，actions 追加</text>
+        <rect x="388" y="342" width="158" height="52" rx="7" fill="#f3f7f2" stroke="#cfded4"/>
+        <text x="467" y="363" text-anchor="middle" font-weight="700">连续 5 窗回落</text><text x="467" y="382" text-anchor="middle" fill="#65757f">recovered=1（≠已处置）</text>
+      </g>
+      <g stroke-width="1.8" fill="none" marker-end="url(#a2)">
+        <path d="M97 100 V112 H203" stroke="#7fa392"/>
+        <path d="M282 172 V190" stroke="#7fa392"/>
+        <path d="M282 250 V268 H203" stroke="#7fa392" marker-end="url(#a2)"/>
+        <path d="M203 294 H282 V250" stroke="#7fa392" stroke-dasharray="4 3"/>
+        <path d="M361 220 H388" stroke="#7f9ab8"/>
+        <path d="M546 220 H573" stroke="#7f9ab8"/>
+        <path d="M652 250 V268" stroke="#7f9ab8"/>
+        <path d="M731 298 H758" stroke="#d0a586"/>
+        <path d="M831 328 V342" stroke="#d0a586"/>
+        <path d="M758 368 H546" stroke="#7fa392" stroke-dasharray="4 3"/>
+      </g>
+      <text x="20" y="412" font-size="10.5" fill="#8b9891">实线：主流程　虚线：并行发生 / 后续恢复；"指标恢复"与"人工处置归档"是两条独立的线</text>
+      <defs><marker id="a2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#7fa392"/></marker></defs>
+    </svg>
+    <p class="figcap">图 2　从物理变化到工单归档的全链路。注意板端声光与云端通知是<strong>并行</strong>的两条线：云端全挂，左边那一列照样完成。</p>
+  </div>
+
+  <ol>
+    <li><strong>物理变化</strong>：拉杆被推动约 1.2mm，ADS1115 A0 电压改变；<code>BmDisplacement()</code> 按两点标定换算成行程位置。</li>
+    <li><strong>一秒窗结算</strong>：有效位齐全、样本数 ≥90、时序漂移 &lt;1200ms，帧写入。</li>
+    <li><strong>判定</strong>：<code>BmEvaluate()</code> 减去安装基线 → <code>Classify()</code> 得 target=2 → <code>Confirm()</code> 第 1、2、3 窗计数 → 第 3 窗把 <code>levels[0]</code> 抬到 2 并把 <code>eventSeq[0]</code> 置为该帧 seq。</li>
+    <li><strong>现场报警（并行、独立）</strong>：下一次 <code>phase%10==0</code> 时 <code>BmAudibleLevel</code> 得出等级 2，蜂鸣器按半占空比间歇响。</li>
+    <li><strong>取数</strong>：APP 本地模式每 2 秒 GET 增量帧；bridge 每 2 秒 GET 后原子落盘并 HTTPS 上传。</li>
+    <li><strong>入库</strong>：<code>validPacket</code> → <code>INSERT OR IGNORE samples</code> → <code>eventId = BM-001:boot:baseline:0:eventSeq</code> → <code>INSERT OR IGNORE alerts</code> 成功 → <code>notify()</code> 写入命中角色的收件箱、设 <code>dueAt = time + 2h</code>、创建预警级群任务（静默则延后）。</li>
+    <li><strong>触达</strong>：Web SSE 推 refresh；APP 长轮询被唤醒后拉数据、发系统通知与前台弹窗；预警级群消息在静默结束后发出。</li>
+    <li><strong>认领</strong>：物业在 APP 点"确认并接单"，<code>act()</code> 校验 version、状态 0→1、记录姓名/时间/<code>terminal:'APP'</code>、取消未发催办。Web 端立刻看到"已被某某认领"。</li>
+    <li><strong>处置</strong>：现场排查后填措施，1→2（或误报 1→3）；<code>actions</code> 追加记录，原触发快照不动。</li>
+    <li><strong>恢复（独立线）</strong>：模型回到基线附近并连续 5 窗达标，<code>levels[0]=0 / eventSeq[0]=0</code>，云端把该事件标记 <code>recovered=1</code> 并发"指标已恢复，仅留痕，无需确认"。<strong>人工归档仍需完成</strong>。</li>
+    <li><strong>可选：结束本次声光</strong>：Web/APP 下发结束命令 → 30 秒有效期 → 板端校验四元组 → 采集任务应用过滤 → bridge 最多 5×300ms 读回确认 → 云端独立复核 → 标记 <code>ended=1</code> + 追加动作。等级升级或恢复后复发会重新响。</li>
+  </ol>
+</section>
+
+<section id="s12">
+  <h2 class="sec"><span class="num">12</span> 构建、部署与真实运行证据</h2>
+  <p class="lead">这一章回答"这东西到底跑起来没有"——区分<strong>已构建 / 已部署 / 已实机验收</strong>三种状态。</p>
+
+  <h3>三条构建链</h3>
+  <table>
+    <thead><tr><th>产物</th><th>工具链</th><th>状态与产物路径</th></tr></thead>
+    <tbody>
+      <tr><td>板端镜像</td><td>厂家 Hi3861 SDK（RISC-V hcc）+ 自带 Python3.8 + hb 0.4.2；<code>build_firmware.ps1</code></td><td>交叉编译/链接/打包通过：<code>output/firmware/Hi3861_wifiiot_app_allinone.bin</code>（720,356 字节，旧版 SHA256 <code>CD611E4A…</code>），附 <code>.out</code> / <code>.map</code> / <code>build.log</code> / <code>SHA256.txt</code> / <code>board_config.used.h</code></td></tr>
+      <tr><td>手机 HAP</td><td>DevEco Studio 6.0.2 + OpenHarmony API 22 SDK（compile/compatible/target 配置 12）</td><td>ArkTS/ArkUI 真正编译打包通过：<code>output/mobile/entry-default-unsigned.hap</code>。<strong>未签名</strong>，实机安装需设备签名；已在 API 22 模拟器覆盖安装验证</td></tr>
+      <tr><td>云端包</td><td>Node.js 24 + 内置 sqlite，无 npm install</td><td><code>output/cloud/campus-monitor-cloud-1.2.1.zip</code>；11/11 云端测试通过；12 个后台文件部署后逐个核对 SHA256 与发布清单一致</td></tr>
+    </tbody>
+  </table>
+  <p><code>build_firmware.ps1</code> 有个很讲究的细节：该 SDK 会把 <code>ohos/libs</code> 下所有 <code>.a</code> 全链接进镜像，所以脚本会扫描 ninja 文件找出旧示例库，<strong>临时移走</strong>，构建完再恢复，并把自己生成的 <code>libbuilding_monitor.a</code> 清掉、还原 <code>BUILD.gn</code> 和 <code>ohos_config.json</code> 的原始字节。否则多个 <code>SYS_RUN</code> 启动任务会同时抢 I²C 总线。<span class="ref">build_firmware.ps1:50-74, 90-104</span></p>
+
+  <h3>公网部署拓扑（2026-11-05）</h3>
+  <pre><code>APP / Web / 现场转发  ──HTTPS 443──▶  Caddy 2.11.9（Let's Encrypt 公网 IP 证书，自动续期）
+                                      │ HTTP 127.0.0.1:8787（只监听回环）
+                                      ▼
+                          systemd: building-monitor（Node 24）
+                                      ▼
+                          /var/lib/building-monitor/monitor.db（持久卷，WAL）</code></pre>
+  <ul>
+    <li>地址统一为 <code>https://154.8.173.152</code>，HTTP 80 自动 308 跳 HTTPS；用 Let's Encrypt <code>shortlived</code> 签发<strong>受信任公网 IP 证书</strong>（SAN 含 IP Address:154.8.173.152），Caddy 配 <code>default_sni</code> 兼容不发送 SNI 的客户端；<strong>没有关闭证书校验，也没给 APP 装自签根证书</strong>。</li>
+    <li>配置在 <code>/etc/building-monitor/server.env</code>：<code>BM_PUBLIC_ORIGIN</code>、<code>BM_SECURE_COOKIE=1</code>；8787 不暴露公网。私钥、管理员密码、网关凭证、Webhook 地址均<strong>不放入工程目录</strong>。</li>
+    <li>现场转发在 Windows 上由用户登录自启动 + <code>gateway_worker.ps1</code> 单实例监督（实测杀掉 Node 进程后约 5 秒自动拉起，重复启动不产生第二实例）。</li>
+  </ul>
+
+  <h3>真实运行证据（按时间）</h3>
+  <table>
+    <thead><tr><th>时间 / 事件</th><th>可核对的数据</th></tr></thead>
+    <tbody>
+      <tr><td>2026-11-05 18:22　模拟器历史迁移</td><td>从 API 22 模拟器 RDB 导入 1 台设备 BM-001、<strong>1,883 条采样、154 条告警</strong>（153 未归档 / 1 误报归档 / 103 已恢复）、4 条处置、20 条 APP 操作 → 34 条审计；原有 4 账号、11 栋楼保留；导入后通知数与投递数均为 <strong>0</strong>（历史不重新轰炸）</td></tr>
+      <tr><td>2026-11-05 19:17　公网 HTTPS</td><td>外网首页 200、<code>/api/health</code> 返回 <code>{"ok":true}</code>、admin 认证成功、错误 Origin 403、未登录 401；模拟器 APP 原生 HTTPS 连接验证</td></tr>
+      <tr><td>2026-11-05 19:54　真实遥测持续上云</td><td>BM-001 真实在线、采样序号持续推进（网页 885→887、APP 917），网页序号 887 快照与板端环形缓存同序号原始样本<strong>完全相等</strong>；温度 23.979→24.0°C、湿度 38.152→38.2% 一致；检查时 4 用户 / 11 建筑 / 1 在线节点 / 155 条事件</td></tr>
+      <tr><td>板端现场状态</td><td><code>bootId=9373894715373c61</code>、<code>validMask=31</code>、<strong>calibrated=false</strong>（结构指标如实显示"待基线标定"，没有伪造测量）；板端地址 <code>http://10.156.171.200:8080</code></td></tr>
+      <tr><td>企业微信</td><td>发送过一条标明"测试、无需接单"的群消息，返回 <code>errcode=0 / errmsg=ok</code>；<strong>成员实际可见性、@ 提醒、真实超时流程仍待现场确认</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="small">设计方案文档给出的模型实测：倾角最大 30.6522°、振动 RMS 0.93248g / 峰值 1.95570g、湿度变化 16.762 个百分点。这些数字说明<strong>系统能感知并正确响应大幅变化</strong>，不能当作测量精度或建筑安全等级证明。</p>
+
+  <h3>测试体系</h3>
+  <ul>
+    <li><code>tools/test_core.c</code>：GCC C99 <code>-Wall -Wextra -Werror</code> 直接编译真实 <code>monitor_core.c</code>，覆盖阈值边界、负位移、独立连续确认、升级/恢复、失效打断、基线、CRC8、角度跨界、atan2 四象限、联合规则、事件限定结束。</li>
+    <li><code>cloud/test/*.test.mjs</code> 11 项：真实 HTTP/SQLite、权限隔离、去重、多终端游标、并发处置冲突、命令待确认与遥测佐证、真实 bridge 子进程、Webhook 规则、离线重放。</li>
+    <li><code>tools/verify.cjs</code> / <code>verify_cloud.cjs</code>：执行真实 <code>*.ets</code> 服务源码（去掉类型后由 Node 跑，RDB 用内置 SQLite 适配），验证本地台账、双 APP 同步、共享处置、通知跳转、重开补取。<strong>平台调用使用主机适配器，不等于手机实物通知验收。</strong></li>
+    <li>Web 冒烟用独立内存数据库与明确命名的测试建筑，不污染真实数据；截图在 <code>output/verification/</code>。</li>
+  </ul>
+</section>
+
+<section id="s13">
+  <h2 class="sec"><span class="num">13</span> 设计取舍与工程权衡清单</h2>
+  <p class="lead">这一章可以直接当答辩的"为什么这么做"弹药库：每条都是"不这么做会出什么事 → 我们怎么做 → 代价是什么"。</p>
+  <table>
+    <thead><tr><th>决策</th><th>解决了什么</th><th>代价 / 边界</th></tr></thead>
+    <tbody>
+      <tr><td><strong>采集 / Wi-Fi / HTTP 三任务隔离，采集优先级最高且独占 I²C</strong></td><td>网络卡顿、断网、客户端不读响应都拖不垮采集与声光</td><td>控制请求只能异步置标志，HTTP 202 不等于执行完成</td></tr>
+      <tr><td><strong>两块 MPU6050 分测倾角与振动</strong></td><td>"求平均抑抖"与"保留动态"两种目标不再互相干扰，安装位置也能各自优化</td><td>多一个模块、多一个 I²C 地址，接线与初始化稍复杂</td></tr>
+      <tr><td><strong>100Hz 相位调度而非阻塞式顺序读取</strong></td><td>SHT20 / ADS 这类慢器件不会让 10ms 采样节拍停摆</td><td>代码用 phase 状态机，可读性与调试难度上升</td></tr>
+      <tr><td><strong>升级 3 窗 / 降级 5 窗的迟滞</strong></td><td>滤掉风吹、人员走动、电源波动的单点尖峰，避免报警反复响停</td><td>损失约 3 秒实时性；对缓变结构监测可接受</td></tr>
+      <tr><td><strong>降级取 5 窗内最高 target</strong></td><td>阈值附近抖动不会一步掉到 0 又立刻弹回</td><td>恢复判定更保守（最多再等几秒）</td></tr>
+      <tr><td><strong>validMask 有效位图 + 失效打断计数</strong></td><td>缺测不会被当成"恢复正常"，无效数值不会被误用于趋势</td><td>每个消费端都要实现位判断，UI 要显式显示"本窗无有效数据"</td></tr>
+      <tr><td><strong>五元组 eventId + INSERT OR IGNORE</strong></td><td>重复取数、补传、重放、重启都幂等；持续同级不刷屏；升级能正确产生新事件</td><td>事件 ID 较长，跨端必须严格保持字段顺序与分隔符一致</td></tr>
+      <tr><td><strong>板端只传 1 秒摘要帧，不传原始波形</strong></td><td>流量与存储可控，管理者拿到的是结论不是噪声</td><td>无法做频谱分析；100Hz 也不能测 50Hz 以上振动</td></tr>
+      <tr><td><strong>三条链路并存，声光完全离线</strong></td><td>任何一层外部依赖失效都有兜底；现场调试与远程管理各取所需</td><td>存在两套台账（本机 RDB / 云端），必须明确告知用户不能自动合并</td></tr>
+      <tr><td><strong>现场常开电脑做转发，不上 5G / IoTDA</strong></td><td>校园已有 Wi-Fi，现场本来就有机房电脑；省模组成本、功耗与云平台绑定</td><td>转发电脑是单点；DHCP 地址变化要改配置</td></tr>
+      <tr><td><strong>bridge 磁盘 spool + 原子 rename + 重放标记</strong></td><td>断云期间数据不丢，恢复后补传且不重复轰炸</td><td>磁盘缓存不自动丢弃，需监控空间；超过板端 60 帧的缺口仍补不回</td></tr>
+      <tr><td><strong>命令 202 之后读回遥测二次确认，云端再独立复核</strong></td><td>杜绝"按钮点了但设备没执行"的假成功</td><td>多 5×300ms 延迟；命令只有 30 秒有效期</td></tr>
+      <tr><td><strong>version 乐观锁 + 只追加 actions</strong></td><td>多人抢单不覆盖彼此结果，台账可审计</td><td>并发时会返回 409 要求刷新，用户需要理解提示</td></tr>
+      <tr><td><strong>分级 × 角色 × 楼栋推送 + 超时催办 + 静默时段</strong></td><td>越危险找的人越多、期限越短；又不至于半夜被关注级刷屏</td><td>规则可配置，配错会漏发；群消息全群可见，需控制群成员</td></tr>
+      <tr><td><strong>SQLite 单实例 + WAL</strong></td><td>零运维、零第三方依赖，单机完全够用</td><td><strong>不能多副本同时指向同一 DB 文件</strong>；备份必须连 WAL 一起做在线备份</td></tr>
+      <tr><td><strong>群机器人 Webhook 取代自建应用</strong></td><td>绕开可信域名/可信 IP 的前置要求（60020），立刻可用</td><td>只能群发、按名单 @，不能逐人私信；"受理"不等于"已读"</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s14">
+  <h2 class="sec"><span class="num">14</span> 验证状态、可信边界与未完成项</h2>
+  <p class="lead">答辩里最加分的部分，往往是把"没做什么"说得和"做了什么"一样清楚。</p>
+
+  <div class="grid2">
+    <div class="card"><h4>已经跑通、有真实证据</h4><p>固件交叉编译/链接/打包 + SHA256；云端真实上线 HTTPS + 受信任证书自动续期；BM-001 真实遥测持续上传且网页/APP 与板端原始帧逐项比对一致；模拟器历史 1,883 采样 / 154 告警静默迁移；APP 登录与预警详情修复后的 UI 与数据库逐项比对；后台进程异常退出自动拉起；11/11 云端测试 + C 核心测试 + 服务集成测试通过。</p></div>
+    <div class="card"><h4>尚未完成 / 不能宣称</h4><p>裂缝 5/10/20/30mm 多点交叉验证<strong>正在进行</strong>；实体手机签名安装适配待完成；板端尚未执行物理基线标定（结构指标显示待标定）；新固件真实烧录、传感器精度与 PCF8574 极性现场听测未按最新版逐项复验；APP 完全退出后的即时推送不保证；Windows 重启后自启动过程未验证；企业微信群成员实际可见性与真实超时流程待现场确认。</p></div>
+  </div>
+
+  <h3>六条"绝对不能说"的话</h3>
+  <table>
+    <thead><tr><th>不要说</th><th>应该怎么说</th></tr></thead>
+    <tbody>
+      <tr><td>"阈值符合建筑规范"</td><td>阈值是<strong>模型演示值</strong>，真实建筑需按结构类型、安装点与专业鉴定确定</td></tr>
+      <tr><td>"测量精度达到 0.001mm / 微米级"</td><td>显示三位小数只是格式化；误差来自行程标定、机械间隙、支架与 ADC 噪声</td></tr>
+      <tr><td>"模型数据证明系统可用于房屋安全鉴定"</td><td>只证明<strong>系统响应正确</strong>；不能替代房屋安全鉴定</td></tr>
+      <tr><td>"板端有网络对时 / RTC"</td><td>只有单调时钟，时间是接收方用 <code>received − (包uptime − 帧uptime)</code> 反推的估计</td></tr>
+      <tr><td>"断网后数据一条不丢"</td><td>板端 RAM 只留 60 帧（约 60 秒）；更长的中断必有缺口，且不生成占位测量</td></tr>
+      <tr><td>"APP 关掉也能实时收到推送"</td><td>只有云端收件箱 + 前台同步 + 本地通知；真正后台唤醒需厂商推送通道</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box b-danger"><span class="bt">还有两个容易被问到、必须分清的语义</span>
+    <p>① <strong>两种标定</strong>：电压→毫米的<strong>比例标定</strong>是接线时量一次、写进 <code>board_config.h</code> 重新编译；软件的"设置安装基线"只挪比较零点，不能修正错误行程。<br>② <strong>三种结束</strong>：指标恢复（传感器）、声光提示结束（现场按钮）、人工处置归档（工单），三者分别记录，互不代替。</p>
+  </div>
+</section>
+
+<section id="s15">
+  <h2 class="sec"><span class="num">15</span> 文件索引与术语表</h2>
+  <p class="lead">最后给一张"想查某个功能该打开哪个文件"的地图。</p>
+
+  <h3>源码文件索引</h3>
+  <table>
+    <thead><tr><th>路径</th><th>行数</th><th>职责 / 最值得看的位置</th></tr></thead>
+    <tbody>
+      <tr><td class="ref">firmware/hi3861_main.c</td><td>461</td><td>三任务、传感器驱动、100Hz 相位调度、环形缓存、HTTP 服务；<strong>454-458 任务创建、185-198 声光、334-363 快照、381-423 路由</strong></td></tr>
+      <tr><td class="ref">firmware/monitor_core.c/.h</td><td>135/32</td><td>纯算法内核：CRC、位移换算、基线、阈值、Confirm 3/5 窗、联合与故障、声光过滤</td></tr>
+      <tr><td class="ref">firmware/board_config.h</td><td>65</td><td>Wi-Fi、设备号、密钥、传感器开关与有效位、拉杆换算参数、电池分压</td></tr>
+      <tr><td class="ref">firmware/build_firmware.ps1</td><td>105</td><td>SDK 集成、旧示例库隔离、交叉编译、产物与 SHA256 收集</td></tr>
+      <tr><td class="ref">cloud/protocol.mjs</td><td>29</td><td><strong>validPacket</strong> 与 <strong>eventId</strong>（全系统幂等源头）</td></tr>
+      <tr><td class="ref">cloud/store.mjs</td><td>202</td><td>建表/迁移、鉴权、<strong>exchange 幂等事务</strong>、act 状态机、命令闭环</td></tr>
+      <tr><td class="ref">cloud/operations.mjs</td><td>175</td><td>推送规则、notify、syncRecoveries、tick 催办、日报、report、群机器人派发</td></tr>
+      <tr><td class="ref">cloud/server.mjs</td><td>137</td><td>路由与安全头、登录限流、SSE / 长轮询、1 秒 scheduler</td></tr>
+      <tr><td class="ref">cloud/bridge.mjs</td><td>92</td><td>增量取数、spool 原子缓存、重放、命令 5×300ms 确认</td></tr>
+      <tr><td class="ref">cloud/import-mobile.mjs</td><td>107</td><td>一次性离线历史迁移：dry-run 默认、备份、mobile_imports 对照表、静默导入</td></tr>
+      <tr><td class="ref">entry/.../service/Models.ets</td><td>169</td><td>数据模型、等级/指标常量、<code>validPacket</code> ArkTS 版</td></tr>
+      <tr><td class="ref">entry/.../service/MonitorStore.ets</td><td>216</td><td>RDB 六表、ingest 事务去重、闭环 act、trend 60 桶、统计</td></tr>
+      <tr><td class="ref">entry/.../service/MonitorService.ets</td><td>119</td><td>2 秒轮询、串行写队列、在线判定、命令前置校验</td></tr>
+      <tr><td class="ref">entry/.../service/CloudService.ets</td><td>215</td><td>登录/会话、长轮询 + 1 秒兜底、通知游标、弹窗与系统通知</td></tr>
+      <tr><td class="ref">entry/.../pages/*.ets</td><td>6 个页面</td><td>Index 实时、Device 接入标定、History 曲线、AlertDetail 本地闭环、Statistics 统计、Cloud 云端协同</td></tr>
+      <tr><td class="ref">cloud/public/app.js / index.html</td><td>92 / 20</td><td>Web 三视图、SSE 刷新、触发快照、分段曲线、设备与人员登记</td></tr>
+      <tr><td class="ref">docs/通信协议.md、实现与操作指南.md</td><td>119 / 378</td><td>协议字段与状态语义；接线、标定、编译烧录、逐项验收与排错表</td></tr>
+      <tr><td class="ref">根目录 交付说明 / 验证记录 / 部署记录 / 服务器实际状态 / 修复记录</td><td>9 份</td><td>按日期记录版本演进与证据；<strong>注意每个文件顶部的最新状态会覆盖下方历史段落</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h3>术语速查</h3>
+  <dl class="kv">
+    <dt>bootId</dt><dd>每次启动由 TRNG 生成的 16 位 hex，区分"序号重新从 1 开始"的生命周期</dd>
+    <dt>calibrationId</dt><dd>基线版本号 = 标定成功那一帧的 seq，未标定 0；参与事件 ID，重标后旧事件不会被当成恢复</dd>
+    <dt>eventSeq[m]</dt><dd>该指标本次异常或最近一次<strong>升级</strong>的帧序号；持续同级不变，是去重的关键</dd>
+    <dt>validMask</dt><dd>5 位有效位图（1/2/4/8/16），全有效 = 31；联合判定需要 27</dd>
+    <dt>levels[7]</dt><dd>7 个指标当前已确认的等级 0~3；顺序三端严格一致</dd>
+    <dt>gap</dt><dd>客户端请求的 after 已超出板端缓存连续范围；不等于"从未缺测"</dd>
+    <dt>bridgeReplay</dt><dd>断云补传标记：只补历史，不改在线状态、不发通知、不下发命令</dd>
+    <dt>dueAt / escalated</dt><dd>确认截止时间（24h / 2h / 3min）与是否已触发超时升级</dd>
+    <dt>version</dt><dd>事件乐观锁版本号，任何状态变更 +1，防止多端并发覆盖</dd>
+    <dt>recovered / ended / status</dt><dd>指标恢复 / 本次声光已结束 / 人工处置状态——三个互相独立的字段</dd>
+    <dt>requiredMask</dt><dd>该固件期望的有效位全集，云端据此判断"设备就绪/故障"</dd>
+  </dl>
+
+  <hr class="soft">
+  <h3>如果只记三句话</h3>
+  <ol>
+    <li><strong>板端是根基</strong>：三任务隔离 + 100Hz 相位调度 + 3/5 窗迟滞 + 有效位图，让"断网照常报警、不误报、不伪造数据"成为代码事实而不是口号。</li>
+    <li><strong>五元组 eventId 是脊梁</strong>：从板端 eventSeq 到手机 RDB、云端 alerts、群机器人催办，全系统靠同一个 ID 保证幂等与跨端一致。</li>
+    <li><strong>诚实的边界是可信度</strong>：阈值是演示值、时间是反推估计、缓存只有 60 帧、后台推送不保证、模型数据不等于工程精度——主动讲清楚，比多吹一个功能更有分量。</li>
+  </ol>
+</section>
+
+<footer class="end">项目深度技术解析 · 依据 BuildingMonitor 1.2.1 源码与交付文档整理 · 2026-11-13</footer>
+
+</div>
+</body>
+</html>

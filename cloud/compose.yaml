@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      BM_ADMIN_PASSWORD: ${BM_ADMIN_PASSWORD:?请在.env中设置至少12位初始管理员密码}
+      BM_PUBLIC_ORIGIN: https://${BM_DOMAIN:?请设置指向云服务器的域名}
+      BM_SECURE_COOKIE: '1'
+      BM_WECOM_WEBHOOK_URL: ${BM_WECOM_WEBHOOK_URL:-}
+    volumes:
+      - monitor-data:/app/data
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      BM_DOMAIN: ${BM_DOMAIN}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+volumes:
+  monitor-data:
+  caddy-data:
+  caddy-config:

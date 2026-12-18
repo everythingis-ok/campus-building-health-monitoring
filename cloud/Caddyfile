@@ -1,0 +1,6 @@
+{$BM_DOMAIN} {
+    encode gzip
+    reverse_proxy app:8787 {
+        flush_interval -1
+    }
+}
